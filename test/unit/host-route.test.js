@@ -68,6 +68,14 @@ test('the route rejects a missing root and a non-GET method', async () => {
   assert.equal(wrongMethod.headers.allow, 'GET, HEAD')
 })
 
+test('a rejected owner connection returns 401 before reading Git', async () => {
+  const route = createStatusRoute(config, { requestRejection: () => 401 })
+  const res = response()
+  await route(request('GET', `/gaf/status?root=${encodeURIComponent(repo.root)}`), res)
+  assert.equal(res.statusCode, 401)
+  assert.equal(JSON.parse(res.body).error.code, 'UNAUTHORIZED')
+})
+
 test('the route refuses a relative root', async () => {
   const route = createStatusRoute(config)
   const res = response()

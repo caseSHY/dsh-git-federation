@@ -99,13 +99,15 @@ export function apply(ctx, config) {
   // never register tools, prompts or hooks: the three preset rows do that.
   if (cfg.mode === 'host') {
     const webServer = ctx.get('webServer')
-    if (webServer !== undefined) {
-      ctx.effect(() => webServer.register({
-        kind: 'exact',
-        path: '/gaf/status',
-        handler: createStatusRoute(cfg),
-      }), 'gaf.route.status')
-    }
+    const connection = ctx.get('connection')
+    // Fail closed: without the Web carrier and its trust fence there is no
+    // dashboard route to expose.
+    if (webServer === undefined || connection === undefined) return
+    ctx.effect(() => webServer.register({
+      kind: 'exact',
+      path: '/gaf/status',
+      handler: createStatusRoute(cfg, connection),
+    }), 'gaf.route.status')
     return
   }
 

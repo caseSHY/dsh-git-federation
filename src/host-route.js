@@ -18,10 +18,25 @@ const MAX_NODES = 200
 
 /**
  * @param {ReturnType<typeof import('./config.js').normalizeConfig>} config
+ * @param {{ requestRejection: (request: { headers: import('node:http').IncomingHttpHeaders }) => 401 | 403 | undefined }} [trust]
  * @returns {(req: import('node:http').IncomingMessage, res: import('node:http').ServerResponse) => Promise<void>}
  */
-export function createStatusRoute(config) {
+export function createStatusRoute(config, trust) {
   return async (req, res) => {
+    if (trust !== undefined) {
+      let rejection
+      try {
+        rejection = trust.requestRejection({ headers: req.headers })
+      } catch {
+        rejection = 403
+      }
+      if (rejection !== undefined) {
+        return respond(res, rejection, {
+          ok: false,
+          error: { code: 'UNAUTHORIZED', message: 'GAF dashboard requires the owner browser connection' },
+        })
+      }
+    }
     const url = new URL(req.url ?? '/', 'http://localhost')
     if (url.pathname !== '/gaf/status') return respond(res, 404, { ok: false, error: { code: 'NOT_FOUND', message: 'unknown GAF route' } })
     if (req.method !== 'GET' && req.method !== 'HEAD') {
@@ -33,8 +48,9 @@ export function createStatusRoute(config) {
       const body = await readStatus(config, requested)
       return respond(res, 200, body, req.method === 'HEAD')
     } catch (error) {
-      const code = error instanceof GafError ? error.code : 'INVALID_ROOT'
-      return respond(res, 400, { ok: false, error: { code, message: error instanceof Error ? error.message : String(error) } })
+      const code = error instanceof GafError ? error.code : 'INTERNAL'
+      const status = code === 'INVALID_PATH' || code === 'INVALID_ARGUMENT' ? 400 : 500
+      return respond(res, status, { ok: false, error: { code, message: error instanceof Error ? error.message : String(error) } })
     }
   }
 }
@@ -67,24 +83,35 @@ export async function readStatus(config, rootValue) {
     git.listRefs(`${config.refsNamespace}/ccr/`),
     git.listRefs(`${config.refsNamespace}/commons/`),
   ])
+  const selected = nodeRefs.slice(0, MAX_NODES)
   const nodes = []
-  for (const entry of nodeRefs.slice(0, MAX_NODES)) {
-    const node = await git.readJson(entry.oid, 'node.json').catch(() => null)
-    if (node === null) continue
-    nodes.push({
-      id: node.id,
-      generation: node.generation,
-      phase: node.phase,
-      status: node.status,
-      parent: node.parent,
-      children: node.children ?? [],
-      specRef: node.specRef,
-      workRef: node.workRef,
-      ccr: node.ccr,
-      gates: node.gates ?? {},
-      updatedAt: node.updatedAt,
-      ref: entry.ref,
-    })
+  let skipped = 0
+  // Bounded concurrency: keep 200 node reads from becoming 200 serial Git
+  // spawns while still limiting the process fan-out.
+  for (let index = 0; index < selected.length; index += 16) {
+    const batch = selected.slice(index, index + 16)
+    const read = await Promise.all(batch.map(async entry => {
+      const node = await git.readJson(entry.oid, 'node.json').catch(() => null)
+      if (node === null) return null
+      return {
+        id: node.id,
+        generation: node.generation,
+        phase: node.phase,
+        status: node.status,
+        parent: node.parent,
+        children: node.children ?? [],
+        specRef: node.specRef,
+        workRef: node.workRef,
+        ccr: node.ccr,
+        gates: node.gates ?? {},
+        updatedAt: node.updatedAt,
+        ref: entry.ref,
+      }
+    }))
+    for (const node of read) {
+      if (node === null) skipped++
+      else nodes.push(node)
+    }
   }
   nodes.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
   return {
@@ -102,6 +129,7 @@ export async function readStatus(config, rootValue) {
       commons: commonsRefs.length,
     },
     truncated: nodeRefs.length > MAX_NODES,
+    skipped,
     nodes,
   }
 }

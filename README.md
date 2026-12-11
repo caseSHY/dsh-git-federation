@@ -27,6 +27,7 @@
 | 预设 | 3 个（lead / node / verifier） |
 | 工具 | 15 个工具定义（按角色注册，共 25 个挂载）：`gaf.status`、`facts.check`、`node.*`（create/spec.freeze/new-generation/status/work.start/work.commit/verify/integrate/release）、`ccr.*`、`commons.*` |
 | 端到端验证 | 无真实 LLM 推理测试；已用本地 mock Messages API 跑通真实 DSH agent loop 的 `gaf.status`/`node.create` |
+| 发布 | G7 本地 tag + 可选本地 Git bundle/checksum + rollback plan 校验；不 push、不建 GitHub Release |
 | Client 面板 | Settings → Plugins → **GAF** 只读节点面板；Host 路由 `GET /gaf/status?root=...` |
 | 兼容策略 | 无旧 preset / 旧 schema / 迁移窗口 |
 
@@ -53,7 +54,7 @@ target: /absolute/path/to/dsh-git-federation
 插件不修改 profile 的 `package.json`/`cordis.patch.yml`；卸载不删除 `refs/dsh/**` 与证据。
 
 Dashboard：刷新页面后打开 **Settings → Plugins → GAF**，粘贴仓库绝对路径并点 **Refresh**。
-它只调用只读 Host 路由 `GET /gaf/status?root=<absolute repo>`，显示节点/generation/phase/gate 计数，
+它只调用 owner-authenticated 的只读 Host 路由 `GET /gaf/status?root=<absolute repo>`，显示节点/generation/phase/gate 计数，
 不提供写操作。
 
 ### factcli（可选但推荐）
@@ -105,7 +106,11 @@ go install github.com/caseSHY/factcli/cmd/facts@latest
 | `node.work.commit` | M2 | 显式 checkpoint：提交 worktree 并 CAS 推进 work ref；正常收口由 `turn/end` 自动完成 |
 | `node.verify` | V4 | 独立 checkout、argv 重跑、tree/clean 校验、写 G6 |
 | `node.integrate` | A1 / M2 | `merge-tree --write-tree` 父组装，冲突不写状态 |
-| `node.release` | A1 | 读绑定的 `gaf.release.yaml`；`enabled:true` + `beta/production` 才打本地 tag、写 G7 |
+| `node.release` | A1 | 读绑定的 `gaf.release.yaml`；`enabled:true` + `beta/production` 才打本地 tag、可选本地 bundle/checksum、写 G7；不做 push/GitHub Release |
+
+`node.release` 遵循绑定配置：`tagPattern` 决定 tag 名；`bundle.enabled` 时生成
+`.dsh/releases/<version>.bundle` 与 SHA-256；`rollback.required` 时要求
+`rollback.plan` 文件存在；`github.release: true` 被拒绝，因为这个路径只做本地发布。
 
 一个最短闭环：
 
@@ -141,7 +146,8 @@ factcli（`factsPolicy: block|report|off`，默认 block），并把结果写入
 ### Client 面板
 
 `client.js` 在 `settings.plugins.tab` 注册一个 root-scoped、只读的 **GAF** 页签；Host 行
-`gaf-host` 注册唯一一条 `GET /gaf/status` 路由（三个预设行不注册路由，避免重复）。
+`gaf-host` 注册唯一一条 `GET /gaf/status` 路由（三个预设行不注册路由，避免重复），并先经过
+`connection.requestRejection` 的 owner 浏览器信任检查；无凭据请求返回 401。
 面板输入仓库绝对路径后读取 `refs/dsh/**` 摘要：节点、generation、phase、status、gates、
 spec/work/evidence/ccr/commons 计数。无 DOM/iframe 注入，不调用写接口。
 

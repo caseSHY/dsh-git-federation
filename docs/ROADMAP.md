@@ -35,8 +35,6 @@
    `ctx.tools.restrict`; `tools/pre-execute` CCR/ask path.
 2. **Real GUI session** — select a GAF preset in a new session and run one
    real model-driven task.
-3. **Release hardening** — bundle creation/checksum/rollback evidence; still
-   never push by default.
 4. **UI completion** — per-gate evidence links and a CCR inbox in the GAF tab;
    visual review in the connected page.
 5. **Verification hardening** — G4 coverage/CIR/WC checks; replay/archive

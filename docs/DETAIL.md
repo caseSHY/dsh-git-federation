@@ -75,6 +75,10 @@ Lead:   Run node.integrate with parent and child ids.
 Lead:   (if enabled) Run node.release with 0.1.<patch>-alpha.0.
 ```
 
+G7 is local-only: the configured `tagPattern`, optional local Git bundle and
+checksum, and an optional rollback plan are recorded in G7 evidence. It never
+pushes and rejects `github.release: true`.
+
 Contract conflicts use `ccr.submit` (implementer) and `ccr.approve` (a different
 A1 Session). An accepted decision authorizes generation N+1; `node.new-generation`
 creates the new spec/work refs, G1 evidence and `supersedes`, leaving every old

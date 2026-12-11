@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Git-native Agent Federation",
-    "description": "GAF preset-mode bundle: three roles, Git-ref state, worktree isolation and evidence gates for DeepSeek Harness.",
+    "description": "GAF preset-mode bundle: three roles, Git-ref state, worktree isolation and evidence gates. Open Settings → Plugins → GAF for a read-only node dashboard.",
     "detail": "docs/DETAIL.md"
   }
 }

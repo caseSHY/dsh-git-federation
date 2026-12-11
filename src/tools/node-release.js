@@ -1,11 +1,20 @@
 /**
- * `node.release` — G7 local tag, only when the release switch admits it.
+ * `node.release` — G7 local tag + optional local bundle, gated by policy.
  * @module @local/dsh-git-federation/src/tools/node-release
  */
 
+import fs from 'node:fs/promises'
+import path from 'node:path'
 import { fail } from '../errors.js'
 import { assertNodeId } from '../model.js'
-import { assertReleaseAllowed, parseReleasePolicy, releaseTagRef } from '../release.js'
+import {
+  assertReleaseAllowed,
+  hashFile,
+  parseReleasePolicy,
+  releaseTagName,
+  releaseTagRef,
+} from '../release.js'
+import { resolveInsideRepo, safeRepoPath } from './common.js'
 import {
   booleanSchema,
   checkArgs,
@@ -26,8 +35,8 @@ import {
 } from './gaf-common.js'
 
 const DESCRIPTION = [
-  'Release a verified node (G7): check `gaf.release.yaml` enabled/stage, create an annotated local tag `dsh/releases/<version>`, write G7 evidence and advance the node to released.',
-  'Never pushes, never forces, and refuses when release.enabled is false or the stage is spike/trial. G6 evidence is preserved; rollback is deleting the local tag and keeping the evidence refs.',
+  'Release a verified node (G7): check the bound `gaf.release.yaml` (enabled/stage), create an annotated local tag from `tagPattern`, optionally create a local Git bundle and checksum, write G7 evidence and advance the node to released.',
+  'Never pushes and never creates a GitHub Release. Refuses when enabled is false, stage is spike/trial, github.release is true, or rollback.required is true without a readable rollback plan.',
 ].join(' ')
 
 const PARAMETERS = objectSchema({
@@ -42,11 +51,14 @@ const OUTPUT_SCHEMA = objectSchema({
   generation: integerSchema('Generation.'),
   phase: stringSchema('released'),
   version: stringSchema('Release version.'),
-  tag: stringSchema('Tag name, e.g. dsh/releases/0.1.2-alpha.0.'),
+  tag: stringSchema('Tag name from the configured pattern.'),
   tagRef: stringSchema('Full tag ref.'),
   evidenceRef: stringSchema('G7 evidence ref.'),
   stage: stringSchema('beta | production.'),
-}, ['ok', 'id', 'generation', 'phase', 'version', 'tag', 'tagRef', 'evidenceRef', 'stage'])
+  bundlePath: stringSchema('Repository-relative bundle path, or empty when bundle is disabled.'),
+  bundleHash: stringSchema('Bundle SHA-256, or empty when bundle is disabled.'),
+  rollbackPlan: stringSchema('Rollback plan path, or empty when not required.'),
+}, ['ok', 'id', 'generation', 'phase', 'version', 'tag', 'tagRef', 'evidenceRef', 'stage', 'bundlePath', 'bundleHash', 'rollbackPlan'])
 
 /**
  * @param {ReturnType<typeof import('../config.js').normalizeConfig>} config
@@ -62,7 +74,7 @@ export function createNodeReleaseTool(config) {
         return textContent(`Released ${value.id}@${value.generation} as ${value.version} (${value.tagRef})`)
       },
     },
-    timeoutMs: config.timeoutMs + 60_000,
+    timeoutMs: config.timeoutMs + 120_000,
     isConcurrencySafe: () => false,
     async execute(args, exec) {
       if (config.role !== 'A1') fail('SCOPE_DENIED', 'node.release requires the A1 lead preset')
@@ -80,45 +92,84 @@ export function createNodeReleaseTool(config) {
       const releaseText = await git.readFile(state.node.configRef, 'gaf.release.yaml')
       const policy = parseReleasePolicy(releaseText?.toString('utf8') ?? '', releaseText !== null)
       assertReleaseAllowed(policy, version)
-      const tag = `dsh/releases/${version}`
-      const tagRef = releaseTagRef(version)
+      const tag = releaseTagName(policy, version)
+      const tagRef = releaseTagRef(policy, version)
       if (await git.oid(tagRef) !== null) fail('NODE_EXISTS', `release tag already exists: ${tagRef}`)
       const commit = await git.commitOid(state.node.workRef)
       if (commit === null) fail('SPEC_MISMATCH', `work ref is missing: ${state.node.workRef}`)
 
-      const evidence = buildEvidence({
-        node: state.node,
-        gate: 'G7',
-        role: 'A1',
-        inputs: { version, stage: policy.stage, workRef: state.node.workRef, commit },
-        outputs: { tag, tagRef },
-        result: { status: 'pass' },
-        quality: { releaseNotes: notes, rollback: 'delete the local tag; evidence refs remain' },
-      })
-      const gate = await writeGateEvidence(git, {
-        node: state.node,
-        gate: 'G7',
-        evidence,
-        report: `G7 release ${id}@${state.node.generation}\nversion: ${version}\nstage: ${policy.stage}\ncommit: ${commit}\ntag: ${tag}`,
-      })
-      const message = [
+      const rollbackPlan = await resolveRollbackPlan(root, policy)
+      const bundle = await prepareBundlePath(root, policy, version)
+      const tagEnv = {
+        GIT_AUTHOR_NAME: 'GAF Release',
+        GIT_AUTHOR_EMAIL: 'gaf-release@local',
+        GIT_COMMITTER_NAME: 'GAF Release',
+        GIT_COMMITTER_EMAIL: 'gaf-release@local',
+      }
+      const tagMessage = [
         `GAF release ${version}`,
         '',
         `Node-Id: ${id}`,
         `Generation: ${state.node.generation}`,
         `Stage: ${policy.stage}`,
         `Spec-Hash: ${state.node.specHash}`,
+        ...(rollbackPlan === '' ? [] : [`Rollback-Plan: ${rollbackPlan}`]),
         '',
         notes,
       ].join('\n')
-      const env = {
-        GIT_AUTHOR_NAME: 'GAF Release',
-        GIT_AUTHOR_EMAIL: 'gaf-release@local',
-        GIT_COMMITTER_NAME: 'GAF Release',
-        GIT_COMMITTER_EMAIL: 'gaf-release@local',
-      }
-      await git.run(['tag', '-a', tag, commit, '-F', '-'], { input: `${message}\n`, env, timeoutMs: config.timeoutMs })
+
+      let bundleHash = ''
       try {
+        await git.run(['tag', '-a', tag, commit, '-F', '-'], {
+          input: `${tagMessage}\n`,
+          env: tagEnv,
+          timeoutMs: config.timeoutMs,
+        })
+        if (bundle !== null) {
+          await fs.mkdir(path.dirname(bundle.absolute), { recursive: true })
+          await git.run(['bundle', 'create', bundle.absolute, ...(policy.bundleIncludeNodes ? ['--all'] : [tagRef])], {
+            timeoutMs: config.timeoutMs,
+          })
+          bundleHash = await hashFile(bundle.absolute)
+        }
+      } catch (error) {
+        await cleanupRelease(git, tag, bundle?.absolute)
+        throw error
+      }
+
+      const evidence = buildEvidence({
+        node: state.node,
+        gate: 'G7',
+        role: 'A1',
+        inputs: {
+          version,
+          stage: policy.stage,
+          workRef: state.node.workRef,
+          commit,
+          tagPattern: policy.tagPattern,
+          bundleEnabled: policy.bundleEnabled,
+          rollbackRequired: policy.rollbackRequired,
+          rollbackPlan,
+        },
+        outputs: {
+          tag,
+          tagRef,
+          ...(bundle === null ? {} : { bundlePath: bundle.relative, bundleHash }),
+        },
+        result: { status: 'pass' },
+        quality: {
+          releaseNotes: notes,
+          rollback: rollbackPlan === '' ? 'delete the local tag; evidence refs remain' : `follow ${rollbackPlan}`,
+        },
+      })
+      let gate
+      try {
+        gate = await writeGateEvidence(git, {
+          node: state.node,
+          gate: 'G7',
+          evidence,
+          report: `G7 release ${id}@${state.node.generation}\nversion: ${version}\nstage: ${policy.stage}\ncommit: ${commit}\ntag: ${tag}${bundle === null ? '' : `\nbundle: ${bundle.relative} (${bundleHash})`}${rollbackPlan === '' ? '' : `\nrollback: ${rollbackPlan}`}`,
+        })
         const node = {
           ...state.node,
           phase: 'released',
@@ -136,9 +187,7 @@ export function createNodeReleaseTool(config) {
           gate: 'G7',
         })
       } catch (error) {
-        // The tag is outside refs/dsh and therefore outside the state
-        // transaction; remove it so a failed release is reversible.
-        await git.run(['tag', '-d', tag], { allowFailure: true }).catch(() => {})
+        await cleanupRelease(git, tag, bundle?.absolute)
         throw error
       }
       return {
@@ -151,7 +200,58 @@ export function createNodeReleaseTool(config) {
         tagRef,
         evidenceRef: gate.ref,
         stage: policy.stage,
+        bundlePath: bundle?.relative ?? '',
+        bundleHash,
+        rollbackPlan,
       }
     },
   }
+}
+
+/**
+ * @param {string} root
+ * @param {ReturnType<typeof parseReleasePolicy>} policy
+ * @returns {Promise<string>}
+ */
+async function resolveRollbackPlan(root, policy) {
+  if (!policy.rollbackRequired) return ''
+  if (typeof policy.rollbackPlan !== 'string' || policy.rollbackPlan.trim() === '') {
+    fail('GATE_FAILED', 'rollback.required is true but rollback.plan is missing')
+  }
+  const relative = safeRepoPath('rollback.plan', policy.rollbackPlan)
+  const absolute = await resolveInsideRepo(root, relative, 'rollback.plan').catch(() => {
+    fail('GATE_FAILED', `rollback plan is not readable: ${relative}`)
+  })
+  const stat = await fs.stat(absolute).catch(() => undefined)
+  if (!stat?.isFile()) fail('GATE_FAILED', `rollback plan is not a readable file: ${relative}`)
+  return relative
+}
+
+/**
+ * @param {string} root
+ * @param {ReturnType<typeof parseReleasePolicy>} policy
+ * @param {string} version
+ * @returns {Promise<{ relative: string; absolute: string } | null>}
+ */
+async function prepareBundlePath(root, policy, version) {
+  if (!policy.bundleEnabled) return null
+  const relative = `.dsh/releases/${version}.bundle`
+  const absolute = path.resolve(root, relative)
+  if (!absolute.startsWith(`${path.resolve(root)}${path.sep}`)) {
+    fail('INVALID_PATH', `bundle path escapes the repository: ${relative}`)
+  }
+  await fs.mkdir(path.dirname(absolute), { recursive: true })
+  return { relative, absolute }
+}
+
+/**
+ * Best-effort rollback of a failed G7 attempt. Evidence refs are never touched.
+ * @param {import('../git.js').GitStore} git
+ * @param {string} tag
+ * @param {string | undefined} bundlePath
+ * @returns {Promise<void>}
+ */
+async function cleanupRelease(git, tag, bundlePath) {
+  await git.run(['tag', '-d', tag], { allowFailure: true }).catch(() => {})
+  if (bundlePath !== undefined) await fs.rm(bundlePath, { force: true }).catch(() => {})
 }

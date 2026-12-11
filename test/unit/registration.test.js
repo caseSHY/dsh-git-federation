@@ -20,6 +20,7 @@ function makeCtx() {
       return disposer
     },
     get(name) {
+      if (name === 'connection') return { requestRejection: () => undefined }
       if (name !== 'webServer') return undefined
       return {
         register(route) {

@@ -15,7 +15,7 @@ Environment:
 node --test
 ```
 
-Result: **50 tests passed, 0 failed**. Coverage of the executable contract:
+Result: **53 tests passed, 0 failed**. Coverage of the executable contract:
 
 - config validation and role→preset mapping;
 - fake-factcli parsing, `--hook`, missing executable, slot cap;
@@ -28,7 +28,8 @@ Result: **50 tests passed, 0 failed**. Coverage of the executable contract:
   (pass/block + G6), `node.integrate` (pass + conflict);
 - CCR submit/accept/reject, one-open-CCR rule, non-self approval;
 - commons publish/approve, non-self approval, duplicate generation;
-- release switch false, beta tag, trial refusal;
+- release switch false, beta tag, trial refusal; release tagPattern, local
+  bundle + SHA-256, and rollback.plan enforcement;
 - accepted-CCR new-generation: refuses without authorization, opens N+1,
   inherits the old work commit, keeps old spec/G6 refs readable, and records
   `supersedes`;
@@ -124,10 +125,19 @@ The client half registered a `settings.plugins.tab` occupant:
 ```
 
 The Host row `gaf-host` is active and owns exactly one exact route,
-`GET /gaf/status?root=<absolute repo>`. It is unit-tested (200 snapshot, 400
-missing/relative root, 405 wrong method) and performs no writes. Visual
-rendering of the tab has **not** been reviewed in a connected page; only the
-live slot registration and bundle syntax were verified.
+`GET /gaf/status?root=<absolute repo>`. It now calls
+`connection.requestRejection` before reading Git; a live unauthenticated
+request returns `401 {"code":"UNAUTHORIZED"}` instead of data. It is unit-tested
+for 200 snapshot, 401 rejection, 400 missing/relative root and 405 wrong
+method, and performs no writes. Visual rendering of the tab has **not** been
+reviewed in a connected page; only the live slot registration and bundle
+syntax were verified.
+
+UI review fixes applied: real `--dsw-alias-*` tokens and state colors; input
+label/hint, idle empty state, dynamic Load/Refresh, `aria-busy`/live status,
+table caption/`scope`, date fallback; abort/timeout plus stale snapshot
+retention; bounded-concurrency node reads; 5xx for internal Git failures;
+bilingual client dictionaries and a Chinese detail page.
 
 ## 8. Not yet verified / known limits
 
@@ -139,7 +149,8 @@ live slot registration and bundle syntax were verified.
   listener is registered in the live preset (diagnostic showed `broken=None`),
   but no real session has yet produced a `turn/end` after a worktree mutation;
   a human should confirm that path in a real GAF session.
-- Visual review of the GAF settings tab is pending.
+- Visual review of the GAF settings tab is pending (tokens, focus rings,
+  light/dark, 390/760 px widths, two-tab vs single-tab fallback).
 - Windows paths/worktrees are not tested in this environment.
 - Release bundle/push/rollback automation is not implemented; G7 is a local
   annotated tag only.
