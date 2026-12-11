@@ -1,0 +1,168 @@
+# dsh-git-federation · GAF 0.1.1-alpha.0
+
+> **Git 原生智能体联邦（Git-native Agent Federation, GAF）** 的 DSH 预设模式插件。
+> 实验性架构 · 无兼容承诺 · 允许破坏性变更。
+>
+> **Ref 即状态，Worktree 即边界，Generation 即契约，Evidence 即放行。**
+
+`dsh-git-federation` 把 GAF 的四个工件（WISH → SPEC → WORK → EVIDENCE）落成 DeepSeek Harness 的 bundle：
+
+- **3 个预设模式 Agent**：`git-federation-lead`（A1）、`git-federation-node`（M2）、`git-federation-verifier`（V4）；
+- **Host 侧 Git 状态机**：`refs/dsh/**` 原子 CAS 事务、`commit-tree`/`update-ref --stdin`、worktree/sparse、`merge-tree`；
+- **模型侧工具**：`node.*` / `facts.check` / `ccr.*`（按角色限制）；
+- **factcli 集成**：把事实一致性作为 GAF 证据的一部分（只读 `facts check`）。
+
+本仓库只包含插件，不修改 DSH 核心；状态只写入 `refs/dsh/**`，不维护第二事实源。
+
+---
+
+## 状态
+
+| 项 | 状态 |
+|---|---|
+| 架构版本 / 包版本 | `0.1.1-alpha.0` |
+| DSH 验证版本 | `0.2.2-rc.5`（Desktop，macOS arm64） |
+| Git 最低版本 | `2.40`（本机实测 `2.56.1`） |
+| factcli | 可选，`0.0.11.a` 实测 |
+| 预设 | 3 个（lead / node / verifier） |
+| 工具 | `gaf.status`、`facts.check`（当前）；`node.*` / `ccr.*` 按里程碑加入 |
+| 兼容策略 | 无旧 preset / 旧 schema / 迁移窗口 |
+
+> 里程碑与每批完成定义见 [`docs/ROADMAP.md`](docs/ROADMAP.md)；当前 API 核实记录见 [`docs/API-VERIFICATION.md`](docs/API-VERIFICATION.md)。
+
+---
+
+## 安装
+
+本包是**本地 bundle**（`private: true`），不发布 npm。用 DSH 的插件管理器安装工作区目录：
+
+```text
+Plugins → Add plugin → /absolute/path/to/dsh-git-federation
+```
+
+或在 DSH 内使用 `plugin_manager`：
+
+```text
+action: install_bundle
+target: /absolute/path/to/dsh-git-federation
+```
+
+安装后在**新空白会话**的预设列表中选择 `GAF Lead` / `GAF Node` / `GAF Verifier`。
+插件不修改 profile 的 `package.json`/`cordis.patch.yml`；卸载不删除 `refs/dsh/**` 与证据。
+
+### factcli（可选但推荐）
+
+`facts.check` 默认从 `PATH` 解析 `facts`。安装方式：
+
+```sh
+go install github.com/caseSHY/factcli/cmd/facts@latest
+# 或在预设 config 中把 factsPath 指到绝对路径
+```
+
+`facts.check` 只执行 `facts check`（只读），不会执行 `facts sync`、不会改目标文件。
+没有 factcli 时工具返回 `state: "unavailable"`，不会阻塞其他 GAF 工具。
+
+---
+
+## 三个预设
+
+| 预设 id | 角色 | 用途 | 写权限（设计） |
+|---|---|---|---|
+| `git-federation-lead` | A1 首席架构师 | 翻译 WISH、冻结 spec、拆分节点、批准公地/发布 | specs、commons、release |
+| `git-federation-node` | M2 实现节点 | 在自己的 worktree 内实现、产出 work ref | worktree / work ref |
+| `git-federation-verifier` | V4 独立验证者 | 独立重跑、写 G6 证据 | evidence ref |
+
+角色不是提示词权限，而是**预设级工具注册**：V4 预设不注册写工具；M2 预设不注册发布工具。
+节点/验证者预设的 session 需要节点 scope 才能做节点操作；无 scope 时工具返回
+`SCOPE_DENIED`，而不是猜一个节点。
+
+---
+
+## 当前工具
+
+### `gaf.status`
+
+只读诊断：版本、角色、预设、仓库根、`refs` 命名空间、`factsPath`/`gitPath`、平台。
+用于新会话确认插件加载正确。
+
+### `facts.check`
+
+只读事实一致性检查（factcli 集成）：
+
+```jsonc
+{
+  "paths": ["package.json"],   // 可选，仓库相对路径
+  "fact": ["app.version"],     // 可选，事实 key
+  "config": "facts.json5",     // 可选，仓库相对事实文件
+  "cwd": "modules/tax",        // 可选，仓库内工作目录（如节点 worktree）
+  "hook": false                // true = facts check --hook
+}
+```
+
+返回 `state`（`consistent|drift|blocked|unavailable|error`）、`exitCode`、`summary`、
+有界 `slots` 和下一步 `hint`。`drift`/`blocked` 不是工具崩溃，而是证据结论。
+
+---
+
+## 目录
+
+```text
+dsh-git-federation/
+  package.json              dsh.bundle.patch -> cordis.patch.yml
+  cordis.patch.yml          3 个预设声明 + GAF 插件挂载
+  index.js                  apply(): 角色提示词 + 工具注册
+  src/
+    config.js               预设配置规范化
+    facts.js                factcli 适配器（check/describe/hook）
+    prompt.js               角色提示词
+    errors.js               稳定错误码
+    tools/
+      common.js             工具参数/路径校验
+      status.js             gaf.status
+      facts-check.js        facts.check
+  skills/                   GAF 技能（node-spec / git-evidence / facts-gate）
+  docs/                     DETAIL / API-VERIFICATION / ROADMAP
+  locale/                   en / zh
+  icon.svg
+  test/                     node --test
+```
+
+---
+
+## 开发
+
+```sh
+node --check index.js
+node --test
+```
+
+无构建步骤、无运行时依赖；Node.js ≥ 22.19。测试使用临时 Git 仓库与假 `facts`
+可执行文件，不依赖网络。
+
+---
+
+## 设计哲学
+
+| 原则 | 在插件中的落点 |
+|---|---|
+| 意图先于实现 | 预设提示词要求 WISH → REQ → spec，先冻结再实现 |
+| 契约先于代码 | `specRef + specHash` 绑定；无 spec 不进入 working |
+| 边界先于协作 | 每节点 worktree + scope；V4 只读候选 |
+| 公地共治 | `commons.publish/approve`（C2/A1，非自审） |
+| 证据先于信任 | G6 独立重跑；`facts.check` 是证据输入 |
+| 可逆先于效率 | `release.enabled` 默认 false；旧 generation 只读 |
+| 无兼容 | 只支持当前 DSH bundle 体系与 Git 2.40+ |
+
+---
+
+## 边界
+
+- 不修改 DSH 核心，不写旧 `presets/<id>/preset.yml`；
+- 不默认发布到 GitHub Release，不 push `refs/heads/*`；
+- 不做多租户、云端后端、通用低代码；
+- 不承诺生产级 SLA；实验期允许破坏性变更；
+- Windows 路径与凭据隔离在 CI 与后续里程碑验证。
+
+## License
+
+MIT

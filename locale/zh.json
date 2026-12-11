@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Git 原生智能体联邦",
+    "description": "GAF 预设模式插件：三个角色、Git ref 状态、worktree 隔离与证据门禁。",
+    "detail": "docs/DETAIL.md"
+  }
+}

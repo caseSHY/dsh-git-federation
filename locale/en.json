@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Git-native Agent Federation",
+    "description": "GAF preset-mode bundle: three roles, Git-ref state, worktree isolation and evidence gates for DeepSeek Harness.",
+    "detail": "docs/DETAIL.md"
+  }
+}

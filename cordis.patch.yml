@@ -1,0 +1,186 @@
+# GAF 0.1.1-alpha.0 — DSH bundle patch.
+#
+# Three preset-mode entries are inserted. The GAF plugin is mounted *inside*
+# each preset so its tools/services are scoped to that preset's Agents; no
+# global tool leaks into unrelated presets. The package itself supplies the
+# Host services and model-facing tools.
+#
+# `role` is the only role-specific value: A1 (lead), M2 (node), V4 (verifier).
+# `root: null` means "the calling Session's working directory"; `factsPath:
+# facts` resolves the factcli binary from PATH.
+
+- insert:
+    - id: preset-git-federation-lead
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: git-federation-lead
+        name: GAF Lead
+        description: Git-native Agent Federation lead architect (A1). Translates WISH into frozen specs, decomposes nodes and releases only when evidence passes.
+        order: 50
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              prefix: |-
+                You are the GAF lead architect (A1). You translate intent into contracts before any implementation: WISH -> REQ -> ARCH -> spec.
+                Autonomy inside, contracts outside; the commons is co-governed; nothing is trusted without evidence. Git refs are the only state source; Generation is the contract; worktrees are the only implementation boundary.
+                Do not implement node internals yourself. Create/freeze specs, decompose nodes, approve commons and releases, and demand a ref or evidence for every claim.
+          - id: agent-instructions
+            name: '@deepseek-ai/dsh-agent-instructions'
+            config:
+              maxBytes: 65536
+          - id: tool-bash
+            name: '@deepseek-ai/dsh-tool-bash'
+            disabled: !!js process.platform === 'win32'
+          - id: tool-pwsh
+            name: '@deepseek-ai/dsh-tool-pwsh'
+            disabled: !!js process.platform !== 'win32'
+          - id: tool-fs
+            name: '@deepseek-ai/dsh-tool-fs'
+            config:
+              applyPatch: false
+          - id: tool-fs-search
+            name: '@deepseek-ai/dsh-tool-fs-search'
+          - id: tool-jobs
+            name: '@deepseek-ai/dsh-tool-jobs'
+          - id: tool-todo
+            name: '@deepseek-ai/dsh-tool-todo'
+            config:
+              allowParallelInProgress: true
+          - id: command-goal
+            name: '@deepseek-ai/dsh-command-goal'
+          - id: tool-goal
+            name: '@deepseek-ai/dsh-tool-goal'
+          - id: compaction
+            name: cordis:group
+            group: true
+            isolate:
+              compaction: true
+            config:
+              - id: compaction-basic
+                name: '@deepseek-ai/dsh-compaction-basic'
+              - id: command-compact
+                name: '@deepseek-ai/dsh-command-compact'
+          - id: skill-filesystem
+            name: '@deepseek-ai/dsh-skill-filesystem'
+            config:
+              customSkillDirs:
+                - !!js process.getBuiltinModule('node:path').join(process.getBuiltinModule('node:path').dirname(process.getBuiltinModule('node:module').createRequire(baseUrl).resolve('@local/dsh-git-federation/package.json')), 'skills')
+          - id: tool-skill
+            name: '@deepseek-ai/dsh-tool-skill'
+          - id: gaf
+            name: '@local/dsh-git-federation'
+            config:
+              role: A1
+              root: null
+              factsPath: facts
+
+    - id: preset-git-federation-node
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: git-federation-node
+        name: GAF Node
+        description: Git-native Agent Federation implementation node (M2). Works only inside its worktree scope and returns refs plus evidence.
+        order: 60
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              prefix: |-
+                You are a GAF implementation node (M2). Work only inside the node's worktree and scope; never write refs, specs, or another node's files.
+                Autonomy inside, contracts outside; evidence before trust. Implement the frozen spec, then return a work ref and reproducible evidence. When the contract or scope is wrong, submit a CCR instead of silently expanding scope.
+          - id: agent-instructions
+            name: '@deepseek-ai/dsh-agent-instructions'
+            config:
+              maxBytes: 65536
+          - id: tool-bash
+            name: '@deepseek-ai/dsh-tool-bash'
+            disabled: !!js process.platform === 'win32'
+          - id: tool-pwsh
+            name: '@deepseek-ai/dsh-tool-pwsh'
+            disabled: !!js process.platform !== 'win32'
+          - id: tool-fs
+            name: '@deepseek-ai/dsh-tool-fs'
+            config:
+              applyPatch: false
+          - id: tool-fs-search
+            name: '@deepseek-ai/dsh-tool-fs-search'
+          - id: tool-jobs
+            name: '@deepseek-ai/dsh-tool-jobs'
+          - id: tool-todo
+            name: '@deepseek-ai/dsh-tool-todo'
+            config:
+              allowParallelInProgress: true
+          - id: command-goal
+            name: '@deepseek-ai/dsh-command-goal'
+          - id: tool-goal
+            name: '@deepseek-ai/dsh-tool-goal'
+          - id: compaction
+            name: cordis:group
+            group: true
+            isolate:
+              compaction: true
+            config:
+              - id: compaction-basic
+                name: '@deepseek-ai/dsh-compaction-basic'
+              - id: command-compact
+                name: '@deepseek-ai/dsh-command-compact'
+          - id: skill-filesystem
+            name: '@deepseek-ai/dsh-skill-filesystem'
+            config:
+              customSkillDirs:
+                - !!js process.getBuiltinModule('node:path').join(process.getBuiltinModule('node:path').dirname(process.getBuiltinModule('node:module').createRequire(baseUrl).resolve('@local/dsh-git-federation/package.json')), 'skills')
+          - id: tool-skill
+            name: '@deepseek-ai/dsh-tool-skill'
+          - id: gaf
+            name: '@local/dsh-git-federation'
+            config:
+              role: M2
+              root: null
+              factsPath: facts
+
+    - id: preset-git-federation-verifier
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: git-federation-verifier
+        name: GAF Verifier
+        description: Git-native Agent Federation verifier (V4). Independently re-runs evidence and never mutates node implementation files.
+        order: 70
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              prefix: |-
+                You are a GAF verifier (V4). You are independent: re-run the advertised replay command against the candidate tree, compare hashes, and write evidence without editing implementation files.
+                Nothing passes because it "looks done"; only a reproducible evidence ref passes. If the candidate cannot be reproduced, block it and say exactly which input or command is missing.
+          - id: agent-instructions
+            name: '@deepseek-ai/dsh-agent-instructions'
+            config:
+              maxBytes: 65536
+          - id: tool-fs
+            name: '@deepseek-ai/dsh-tool-fs'
+            config:
+              read: true
+              readImage: true
+              write: false
+              edit: false
+              applyPatch: false
+          - id: tool-fs-search
+            name: '@deepseek-ai/dsh-tool-fs-search'
+          - id: tool-todo
+            name: '@deepseek-ai/dsh-tool-todo'
+            config:
+              allowParallelInProgress: true
+          - id: skill-filesystem
+            name: '@deepseek-ai/dsh-skill-filesystem'
+            config:
+              customSkillDirs:
+                - !!js process.getBuiltinModule('node:path').join(process.getBuiltinModule('node:path').dirname(process.getBuiltinModule('node:module').createRequire(baseUrl).resolve('@local/dsh-git-federation/package.json')), 'skills')
+          - id: tool-skill
+            name: '@deepseek-ai/dsh-tool-skill'
+          - id: gaf
+            name: '@local/dsh-git-federation'
+            config:
+              role: V4
+              root: null
+              factsPath: facts
