@@ -119,10 +119,10 @@ test('the GAF guard denies direct ref and worktree access but allows GAF tools',
   assert.equal(guard({ name: 'facts_check', arguments: { paths: ['refs/dsh/x'] } }), undefined)
   const ref = guard({ name: 'bash', arguments: { command: 'git update-ref refs/dsh/nodes/x HEAD' } })
   assert.equal(ref.info.code, 'SCOPE_DENIED')
-  assert.match(ref.reason, /refs\/dsh/)
+  assert.match(ref.reason, /raw Git plumbing|update-ref/)
   assert.equal(guard({ name: 'bash', arguments: { command: 'git status' } }), undefined)
   assert.equal(guard({ name: 'bash', arguments: { command: 'git push --force origin main' } }).info.code, 'SCOPE_DENIED')
-  assert.equal(guard({ name: 'write', arguments: { path: '.git/config', content: 'x' } }).info.code, 'SCOPE_DENIED')
+  assert.equal(guard({ name: 'write', arguments: { file_path: '.git/config', content: 'x' } }).info.code, 'SCOPE_DENIED')
 })
 
 

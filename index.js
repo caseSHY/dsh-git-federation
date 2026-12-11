@@ -13,7 +13,7 @@ import { normalizeConfig } from './src/config.js'
 import { createTurnEndHook } from './src/hooks/turn-end.js'
 import { createStatusRoute } from './src/host-route.js'
 import { FactsClient } from './src/facts.js'
-import { createGuard } from './src/guard.js'
+import { createGuard, createGuardStats } from './src/guard.js'
 import { rolePrompt } from './src/prompt.js'
 import { createCcrApproveTool } from './src/tools/ccr-approve.js'
 import { createCommonsApproveTool } from './src/tools/commons-approve.js'
@@ -42,9 +42,9 @@ export const inject = ['tools', 'systemPrompt']
  * @param {ReturnType<typeof normalizeConfig>} config
  * @param {FactsClient} facts
  */
-function commonTools(config, facts) {
+function commonTools(config, facts, guardStats) {
   return [
-    createStatusTool(config),
+    createStatusTool(config, guardStats),
     createFactsCheckTool(config, facts),
     createNodeStatusTool(config),
   ]
@@ -113,6 +113,7 @@ export function apply(ctx, config) {
 
   const facts = new FactsClient(cfg)
   const sessions = new Map()
+  const guardStats = createGuardStats()
 
   ctx.effect(() => ctx.systemPrompt.section({
     name: 'gaf.role',
@@ -120,12 +121,12 @@ export function apply(ctx, config) {
     text: rolePrompt(cfg),
   }), 'gaf.prompt.role')
 
-  const tools = [...commonTools(cfg, facts), ...roleTools(cfg, sessions)]
+  const tools = [...commonTools(cfg, facts, guardStats), ...roleTools(cfg, sessions)]
   for (const definition of tools) {
     ctx.effect(() => ctx.tools.register(definition), `gaf.tool.${definition.name}`)
   }
 
-  ctx.effect(() => ctx.tools.guard(createGuard()), 'gaf.guard')
+  ctx.effect(() => ctx.tools.guard(createGuard(guardStats)), 'gaf.guard')
   ctx.effect(() => ctx.on('session/event', createTurnEndHook(cfg, sessions)), 'gaf.hook.turn-end')
   ctx.effect(() => ctx.on('agent/disposed', payload => {
     sessions.delete(String(payload.agent.id))

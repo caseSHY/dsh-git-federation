@@ -89,7 +89,8 @@ go install github.com/caseSHY/factcli/cmd/facts@latest
 
 ### `gaf_status`
 
-只读诊断：版本、角色、预设、仓库根、`refs` 命名空间、`factsPath`/`gitPath`、平台。
+只读诊断：版本、角色、预设、仓库根、`refs` 命名空间、`factsPath`/`gitPath`、平台、
+`guardDenials` 与最近一次 guard 拒绝摘要。
 用于新会话确认插件加载正确。
 
 ### `node.*`
@@ -174,10 +175,17 @@ spec/work/evidence/ccr/commons 计数。无 DOM/iframe 注入，不调用写接�
 
 ### 权限护栏
 
-预设级 `ctx.tools.guard` 是同步硬拒绝：非 GAF 工具的参数里出现
-`refs/dsh/**`、`refs/heads/**`、`refs/tags/**`、`.git/`、`.dsh/worktrees|verify/`、
-`update-ref`/`commit-tree`/`mktree`、`--force`、`--no-verify` 时直接拒绝。
-这使“状态只经 GAF 工具写”不只靠提示词。
+预设级 `ctx.tools.guard` 是同步、**字段级**拒绝：
+
+- `write`/`edit` 只看 `file_path`；文档正文里写 `refs/dsh/specs/**`、`MKTREE` 不会误报；
+- `bash` 只检查命令、重定向和真实参数；`printf`/`echo`/`grep` 的引号数据、
+  提交信息等 `-m` 值不当作路径；真实 `git update-ref`/`worktree add`/
+  受保护重定向/`--force`/`--no-verify` 仍然拒绝；
+- 其他工具不扫描参数，避免把 todo/文档数据当成写入；
+- 拒绝结果带结构化字段与安全提示；`gaf_status.guardDenials` 可观测。
+
+详见 [`docs/GUARD.md`](docs/GUARD.md)。这使“状态只经 GAF 工具写”不只靠提示词，
+同时修掉了文档/脚本/`.gitignore` 的误报。
 
 ### `facts_check`
 

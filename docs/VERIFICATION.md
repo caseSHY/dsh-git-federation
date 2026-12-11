@@ -15,7 +15,7 @@ Environment:
 node --test
 ```
 
-Result: **53 tests passed, 0 failed**. Coverage of the executable contract:
+Result: **64 tests passed, 0 failed**. Coverage of the executable contract:
 
 - config validation and role→preset mapping;
 - fake-factcli parsing, `--hook`, missing executable, slot cap;
@@ -23,6 +23,9 @@ Result: **53 tests passed, 0 failed**. Coverage of the executable contract:
   missing factcli degradation;
 - role-scoped tool registration (A1/M2/V4), guard denial;
 - host-mode route registration and `/gaf/status` read-only snapshot/rejection paths;
+- guard regression matrix: document bodies, quoted shell data, raw plumbing,
+  worktree mutations, protected redirects, force/bypass flags, read-only Git
+  access, structured denials and counters;
 - full node flow: `node_create` (parent/child), `node_work_start` (locked
   sparse worktree + G3), `node_work_commit` (CAS), `node_verify`
   (pass/block + G6), `node_integrate` (pass + conflict);

@@ -21,7 +21,7 @@
 | E11 | worktree add/lock | done | `worktree.js`; integration test |
 | E12 | sparse-checkout scope | done | sparse patterns from `scope.sparse`; integration test |
 | E13 | merge-tree integration | done | `node_integrate`; pass + conflict tests |
-| E14 | tools/hooks/guard/restrict | partial | role-scoped tools; synchronous guard; `turn/end` auto-publish + `agent/disposed` cleanup; `agent/created` scope marker/restrict pending |
+| E14 | tools/hooks/guard/restrict | partial | role-scoped tools; field-aware synchronous guard with structured denials + `gaf_status` counters; `turn/end` auto-publish + `agent/disposed` cleanup; `agent/created` scope marker/restrict pending |
 | E15 | subagent cold start / commons | partial | `commons_publish/approve` with non-self approval; no subagent cold start |
 | E16 | G6 independent verification + quality | done (basic) | `node_verify` re-runs argv, checks tree hash + dirty tree, embeds `facts_check` in G6; no CIR/WC artifact yet |
 | E17 | CCR / recovery / UI | partial | `ccr_submit/approve` + new-generation + read-only GAF settings tab; recovery/CCR inbox pending |

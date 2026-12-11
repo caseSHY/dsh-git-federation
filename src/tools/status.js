@@ -32,12 +32,18 @@ const OUTPUT_SCHEMA = objectSchema({
   arch: stringSchema('process.arch.'),
   node: stringSchema('Node.js version.'),
   hasSessionCwd: booleanSchema('Whether the calling Session supplied a working directory.'),
-}, ['schema', 'version', 'role', 'preset', 'root', 'refsNamespace', 'factsPath', 'gitPath', 'platform', 'arch', 'node', 'hasSessionCwd'])
+  guardDenials: {
+    type: 'integer',
+    description: 'Number of guard denials observed in this preset lifetime.',
+  },
+  lastGuard: stringSchema('Last guard denial summary, or empty.'),
+}, ['schema', 'version', 'role', 'preset', 'root', 'refsNamespace', 'factsPath', 'gitPath', 'platform', 'arch', 'node', 'hasSessionCwd', 'guardDenials', 'lastGuard'])
 
 /**
  * @param {ReturnType<typeof import('../config.js').normalizeConfig>} config
+ * @param {ReturnType<typeof import('../guard.js').createGuardStats>} [guardStats]
  */
-export function createStatusTool(config) {
+export function createStatusTool(config, guardStats) {
   return {
     name: 'gaf_status',
     description: 'Report the active GAF role, preset, repository root and CLI paths. Read-only.',
@@ -45,7 +51,7 @@ export function createStatusTool(config) {
     output: {
       schema: OUTPUT_SCHEMA,
       render(_args, value) {
-        return textContent(`GAF ${value.version} · ${value.role} · ${value.preset} · root ${value.root === '' ? '(none)' : value.root}`)
+        return textContent(`GAF ${value.version} · ${value.role} · ${value.preset} · root ${value.root === '' ? '(none)' : value.root}${value.guardDenials > 0 ? ` · guard ${value.guardDenials}` : ''}`)
       },
     },
     timeoutMs: 10_000,
@@ -72,6 +78,10 @@ export function createStatusTool(config) {
         arch: process.arch,
         node: process.version,
         hasSessionCwd,
+        guardDenials: guardStats?.denials ?? 0,
+        lastGuard: guardStats?.last === null || guardStats?.last === undefined
+          ? ''
+          : `${guardStats.last.tool}/${guardStats.last.pattern} @ ${guardStats.last.at}`,
       }
     },
   }
