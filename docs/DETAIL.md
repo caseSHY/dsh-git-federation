@@ -23,15 +23,21 @@ This alpha currently registers:
 - `facts.check` — read-only factcli consistency check, the fact-consistency
   evidence input;
 - `node.create`, `node.spec.freeze`, `node.status`, `node.work.start`,
-  `node.work.commit`, `node.verify`, `node.integrate` — the Git-ref node state
-  machine: spec freeze, isolated worktree, work ref CAS, independent G6
-  verification and `merge-tree` parent assembly.
+  `node.work.commit`, `node.verify`, `node.integrate`, `node.release` — the
+  Git-ref node state machine: spec freeze, isolated worktree, work ref CAS,
+  independent G6 verification with factcli evidence, `merge-tree` parent
+  assembly, and a release-switch-gated G7 local tag;
+- `ccr.submit` / `ccr.approve` — contract change requests with non-self
+  approval and a decision that only authorizes a new generation;
+- `commons.publish` / `commons.approve` — shared assets in separately governed
+  refs with non-self approval.
 
 The role boundary is physical: the V4 preset does not register a write tool,
 the M2 preset does not register a release/approve tool, and A1 does not
-register implementation tools. `ccr.*`, `commons.*`, release, hooks and the
-Client dashboard are tracked in [ROADMAP.md](ROADMAP.md); this page states only
-capabilities that have been implemented and tested.
+register implementation tools. A synchronous guard rejects direct
+`refs/dsh/**`, `.git/` and worktree access from the general-purpose tools.
+Hooks and the Client dashboard are tracked in [ROADMAP.md](ROADMAP.md); this
+page states only capabilities that have been implemented and tested.
 
 ## Usage
 
@@ -55,7 +61,12 @@ Lead:   Run node.create for demo with this spec/scope, then node.spec.freeze.
 Node:   Run node.work.start for demo; edit the files; run node.work.commit.
 Verifier: Run node.verify for demo with ["npm","test"] and the quality record.
 Lead:   Run node.integrate with parent and child ids.
+Lead:   (if enabled) Run node.release with 0.1.<patch>-alpha.0.
 ```
+
+Contract conflicts use `ccr.submit` (implementer) and `ccr.approve` (a different
+A1 Session); shared assets use `commons.publish` and `commons.approve` (again a
+different Session).
 
 `refs/dsh/nodes/<id>` is the state; the worktree is the only place to write
 implementation files; a failed G6 keeps block evidence and does not advance the

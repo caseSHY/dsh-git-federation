@@ -69,6 +69,7 @@ export async function commitNodeStateAndRefs(git, input) {
  *   outputs?: Record<string, unknown>;
  *   result: { status: 'pass' | 'fail'; code?: string; reason?: string };
  *   quality?: Record<string, unknown>;
+ *   facts?: Record<string, unknown>;
  * }} input
  * @returns {Record<string, unknown>}
  */
@@ -90,6 +91,7 @@ export function buildEvidence(input) {
     verifier: input.role,
     at: new Date().toISOString(),
     ...(input.quality === undefined ? {} : { quality: input.quality }),
+    ...(input.facts === undefined ? {} : { facts: input.facts }),
   }
 }
 

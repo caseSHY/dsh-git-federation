@@ -25,7 +25,7 @@
 | Git 最低版本 | `2.40`（本机实测 `2.56.1`） |
 | factcli | 可选，`0.0.11.a` 实测 |
 | 预设 | 3 个（lead / node / verifier） |
-| 工具 | `gaf.status`、`facts.check`、`node.create`、`node.spec.freeze`、`node.status`、`node.work.start`、`node.work.commit`、`node.verify`、`node.integrate`；`ccr.*`/`commons.*`/`node.release` 待后续里程碑 |
+| 工具 | 14 个工具定义（按角色注册，共 24 个挂载）：`gaf.status`、`facts.check`、`node.*`（create/spec.freeze/status/work.start/work.commit/verify/integrate/release）、`ccr.*`、`commons.*` |
 | 兼容策略 | 无旧 preset / 旧 schema / 迁移窗口 |
 
 > 里程碑与每批完成定义见 [`docs/ROADMAP.md`](docs/ROADMAP.md)；当前 API 核实记录见 [`docs/API-VERIFICATION.md`](docs/API-VERIFICATION.md)。
@@ -98,6 +98,7 @@ go install github.com/caseSHY/factcli/cmd/facts@latest
 | `node.work.commit` | M2 | 在 worktree 内提交并 CAS 推进 work ref |
 | `node.verify` | V4 | 独立 checkout、argv 重跑、tree/clean 校验、写 G6 |
 | `node.integrate` | A1 / M2 | `merge-tree --write-tree` 父组装，冲突不写状态 |
+| `node.release` | A1 | 读绑定的 `gaf.release.yaml`；`enabled:true` + `beta/production` 才打本地 tag、写 G7 |
 
 一个最短闭环：
 
@@ -109,7 +110,24 @@ A1/M2: node.integrate
 ```
 
 `node.work.commit` 是 hooks 落地前的显式收口；`turn/end` 自动提交落地后会成为
-唯一路径（见路线图）。
+唯一路径（见路线图）。`node.verify` 在候选树声明 `facts.json5`/`facts.json` 时会运行
+factcli（`factsPolicy: block|report|off`，默认 block），并把结果写入 G6 证据。
+
+### `ccr.*` / `commons.*`
+
+| 工具 | 角色 | 作用 |
+|---|---|---|
+| `ccr.submit` | A1 / M2 | 写 `refs/dsh/ccr/<node>/<seq>`，登记为节点未决 CCR |
+| `ccr.approve` | A1 | 接受/拒绝；**非自审**；接受只授权新 generation，不改写当前 spec |
+| `commons.publish` | A1 / M2 | 把仓库内共享资产写成 pending 公地 ref |
+| `commons.approve` | A1 | 批准/拒绝；**非自审**；同一 ref 历史前进，内容不变 |
+
+### 权限护栏
+
+预设级 `ctx.tools.guard` 是同步硬拒绝：非 GAF 工具的参数里出现
+`refs/dsh/**`、`refs/heads/**`、`refs/tags/**`、`.git/`、`.dsh/worktrees|verify/`、
+`update-ref`/`commit-tree`/`mktree`、`--force`、`--no-verify` 时直接拒绝。
+这使“状态只经 GAF 工具写”不只靠提示词。
 
 ### `facts.check`
 

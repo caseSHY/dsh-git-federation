@@ -16,34 +16,33 @@
 | E6 | GitStore + read-only tools | done | `gaf.status`, `node.status`; unit + integration tests |
 | E7 | state tree node/scope/evidence-index | done | `state.js`; integration test reads all three files back |
 | E8 | `update-ref --stdin` CAS transaction | done | every create/work/verify/integrate uses one transaction; conflict test |
-| E9 | 4-phase state machine | partial | `specified → working → verified` and `blocked`; `released`/`superseded` not wired |
+| E9 | 4-phase state machine | partial | `specified → working → verified → released` and `blocked` wired; `superseded`/new-generation flow pending |
 | E10 | spec/scope/coverage + specHash | done (basic) | `node.create` freezes spec; `node.spec.freeze` rejects mutation; coverage validated |
 | E11 | worktree add/lock | done | `worktree.js`; integration test |
 | E12 | sparse-checkout scope | done | sparse patterns from `scope.sparse`; integration test |
 | E13 | merge-tree integration | done | `node.integrate`; pass + conflict tests |
-| E14 | tools/hooks/guard/restrict | partial | role-scoped tool registration; no `agent/created` hook or guard yet |
-| E15 | subagent cold start / commons | not started | — |
-| E16 | G6 independent verification + quality | done (basic) | `node.verify` re-runs argv, checks tree hash + dirty tree, writes G6; facts result not embedded yet |
-| E17 | CCR / recovery / UI | not started | — |
+| E14 | tools/hooks/guard/restrict | partial | role-scoped tools; synchronous `ctx.tools.guard`; no `agent/created` hook yet |
+| E15 | subagent cold start / commons | partial | `commons.publish/approve` with non-self approval; no subagent cold start |
+| E16 | G6 independent verification + quality | done (basic) | `node.verify` re-runs argv, checks tree hash + dirty tree, embeds `facts.check` in G6; no CIR/WC artifact yet |
+| E17 | CCR / recovery / UI | partial | `ccr.submit/approve` with non-self approval; recovery and UI pending |
 | E18 | UI gate/CCR panels | not started | — |
-| E19 | release G7/tag/bundle | not started | — |
+| E19 | release G7/tag/bundle | partial | local annotated tag + G7 gated by bound `gaf.release.yaml`; no bundle/push/rollback automation |
 | E20 | demo/delivery | not started | — |
 
 ## Next increments
 
-1. **CCR service and tools** — `ccr.submit` / `ccr.approve`, new-generation
-   spec freeze, non-self-approval check.
-2. **Hooks** — `agent/created` scope marker; `ctx.tools.guard` for
-   `refs/dsh/**`; `tools/pre-execute` CCR/ask path; `session/event` `turn/end`
-   auto-commit (replacing the explicit `node.work.commit` stopgap).
-3. **Commons** — `refs/dsh/commons/<asset>/<gen>`, publish/approve with C2/A1.
-4. **Release** — `release.enabled` switch, local tag/bundle, rollback evidence;
+1. **New-generation flow** — after an accepted CCR, create a new
+   spec/work generation and supersede the old one without mutating history.
+2. **Hooks** — `agent/created` scope marker; `tools/pre-execute` CCR/ask path;
+   `session/event` `turn/end` auto-commit (replacing the explicit
+   `node.work.commit` stopgap).
+3. **Release hardening** — bundle creation/checksum/rollback evidence; still
    never push by default.
-5. **Client UI** — read-only node/gate/CCR dashboard using DSH slots and theme
+4. **Client UI** — read-only node/gate/CCR dashboard using DSH slots and theme
    tokens.
-6. **Verification hardening** — embed `facts.check` output in G6 evidence,
-   add G4 coverage/CIR/WC checks, replay/archive tests.
-7. **Cross-platform** — Windows path/worktree tests; CI matrix.
+5. **Verification hardening** — G4 coverage/CIR/WC checks; replay/archive
+   tests; real factcli G6 fixture in CI.
+6. **Cross-platform** — Windows path/worktree tests; CI matrix.
 
 ## Completion definition (per batch)
 

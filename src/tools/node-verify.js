@@ -9,8 +9,10 @@
  * @module @local/dsh-git-federation/src/tools/node-verify
  */
 
+import fs from 'node:fs/promises'
 import { runCommand } from '../exec.js'
 import { fail } from '../errors.js'
+import { FactsClient } from '../facts.js'
 import { assertGeneration, assertNodeId, sha256Text } from '../model.js'
 import { createVerifyWorktree, removeVerifyWorktree } from '../worktree.js'
 import {
@@ -56,6 +58,10 @@ const PARAMETERS = objectSchema({
     required: ['readability', 'duplication', 'naming'],
   },
   timeoutMs: integerSchema('Replay timeout in ms (defaults to the preset timeout).', { minimum: 1000, maximum: 3600000 }),
+  factsPolicy: stringSchema('Fact consistency policy when facts.json5/facts.json exists: block (default), report, or off.', {
+    enum: ['block', 'report', 'off'],
+    default: 'block',
+  }),
 }, ['id', 'command', 'quality'])
 
 const OUTPUT_SCHEMA = objectSchema({
@@ -80,7 +86,8 @@ const OUTPUT_SCHEMA = objectSchema({
     required: ['treeMatch', 'clean', 'commandPassed'],
   },
   cleanup: stringSchema('removed | kept | failed'),
-}, ['ok', 'accepted', 'id', 'generation', 'phase', 'status', 'candidateOid', 'candidateTree', 'exitCode', 'evidenceRef', 'checks', 'cleanup'])
+  factsState: stringSchema('absent | consistent | drift | blocked | unavailable | error'),
+}, ['ok', 'accepted', 'id', 'generation', 'phase', 'status', 'candidateOid', 'candidateTree', 'exitCode', 'evidenceRef', 'checks', 'cleanup', 'factsState'])
 
 /**
  * @param {ReturnType<typeof import('../config.js').normalizeConfig>} config
@@ -105,7 +112,7 @@ export function createNodeVerifyTool(config) {
       }
       const input = checkArgs(args, {
         required: ['id', 'command', 'quality'],
-        optional: ['generation', 'timeoutMs'],
+        optional: ['generation', 'timeoutMs', 'factsPolicy'],
       })
       const id = assertNodeId(requireString(input, 'id', { max: 200 }))
       const argv = input.command
@@ -123,6 +130,10 @@ export function createNodeVerifyTool(config) {
       }
       const qualityUnknown = Object.keys(quality).filter(key => !['readability', 'duplication', 'naming'].includes(key))
       if (qualityUnknown.length > 0) fail('INVALID_ARGUMENT', `quality has unknown fields: ${qualityUnknown.join(', ')}`)
+      const factsPolicy = input.factsPolicy ?? 'block'
+      if (!['block', 'report', 'off'].includes(factsPolicy)) {
+        fail('INVALID_ARGUMENT', 'factsPolicy must be block, report, or off')
+      }
 
       const { root, git } = await repoContext(config, exec)
       const state = await loadNode(git, id, config.refsNamespace)
@@ -150,11 +161,14 @@ export function createNodeVerifyTool(config) {
       const statusResult = await git.runIn(verifyPath, ['status', '--porcelain', '--untracked-files=no'], { allowFailure: true })
       const dirty = statusResult.stdout.trim() !== ''
       const treeMatch = checkoutTree === candidateTree
+      const factsResult = await checkFacts(config, verifyPath, factsPolicy, exec.signal)
+      const factsFailed = factsPolicy === 'block'
+        && (factsResult.state === 'drift' || factsResult.state === 'blocked')
       const commandPassed = result.exitCode === 0
-      const accepted = commandPassed && treeMatch && !dirty
+      const accepted = commandPassed && treeMatch && !dirty && !factsFailed
       const failedCode = !commandPassed
         ? result.timedOut ? 'VERIFY_TIMEOUT' : result.spawnError === 'ENOENT' ? 'COMMAND_NOT_FOUND' : 'COMMAND_FAILED'
-        : !treeMatch ? 'TREE_MISMATCH' : dirty ? 'TREE_DIRTY' : undefined
+        : !treeMatch ? 'TREE_MISMATCH' : dirty ? 'TREE_DIRTY' : factsResult.state === 'drift' ? 'FACTS_DRIFT' : factsResult.state === 'blocked' ? 'FACTS_BLOCKED' : undefined
 
       const evidence = buildEvidence({
         node: state.node,
@@ -184,7 +198,9 @@ export function createNodeVerifyTool(config) {
           readability: quality.readability,
           duplication: quality.duplication,
           naming: quality.naming,
+          factsState: factsResult.state,
         },
+        facts: factsResult,
       })
       const report = [
         `G6 ${accepted ? 'PASS' : 'FAIL'} ${id}@${state.node.generation}`,
@@ -194,6 +210,7 @@ export function createNodeVerifyTool(config) {
         `exit: ${result.exitCode ?? 'not-started'}${result.timedOut ? ' (timeout)' : ''}`,
         `tree match: ${treeMatch}`,
         `tracked tree clean: ${!dirty}`,
+        `facts: ${factsResult.state}`,
         ...(failedCode === undefined ? [] : [`failure: ${failedCode}`]),
       ].join('\n')
       const gate = await writeGateEvidence(git, {
@@ -244,6 +261,7 @@ export function createNodeVerifyTool(config) {
         evidenceRef: gate.ref,
         checks: { treeMatch, clean: !dirty, commandPassed },
         cleanup,
+        factsState: factsResult.state,
       }
     },
   }
@@ -265,7 +283,63 @@ function failureReason(code) {
       return 'the verified checkout tree does not match the candidate tree'
     case 'TREE_DIRTY':
       return 'the replay modified tracked files in the verification checkout'
+    case 'FACTS_DRIFT':
+      return 'factcli found drifted facts in the candidate tree'
+    case 'FACTS_BLOCKED':
+      return 'factcli could not safely decide one or more facts'
     default:
       return 'verification failed'
   }
+}
+
+
+/**
+ * Run factcli on the candidate when it declares facts. A missing factcli is
+ * reported as unavailable, not treated as drift; the G6 quality record keeps
+ * the result either way.
+ * @param {ReturnType<typeof import('../config.js').normalizeConfig>} config
+ * @param {string} verifyPath
+ * @param {'block'|'report'|'off'} policy
+ * @param {AbortSignal | undefined} signal
+ * @returns {Promise<Record<string, any>>}
+ */
+async function checkFacts(config, verifyPath, policy, signal) {
+  if (policy === 'off') return { state: 'off', summary: { ok: 0, drift: 0, blocked: 0 }, slots: [], truncated: false }
+  const present = await anyFactsFile(verifyPath)
+  if (!present) return { state: 'absent', summary: { ok: 0, drift: 0, blocked: 0 }, slots: [], truncated: false }
+  try {
+    const result = await new FactsClient(config).check({ cwd: verifyPath, signal })
+    return {
+      state: result.exitCode === 0 ? 'consistent' : result.exitCode === 1 ? 'drift' : 'blocked',
+      summary: result.summary,
+      slots: result.slots,
+      truncated: result.truncated,
+      ...(result.toolVersion === undefined ? {} : { toolVersion: result.toolVersion }),
+    }
+  } catch (error) {
+    const code = error?.code ?? 'FACTCLI_FAILED'
+    return {
+      state: code === 'FACTCLI_MISSING' ? 'unavailable' : 'error',
+      summary: { ok: 0, drift: 0, blocked: 0 },
+      slots: [],
+      truncated: false,
+      error: { code, message: error instanceof Error ? error.message : String(error) },
+    }
+  }
+}
+
+/**
+ * @param {string} directory
+ * @returns {Promise<boolean>}
+ */
+async function anyFactsFile(directory) {
+  for (const name of ['facts.json5', 'facts.json']) {
+    try {
+      await fs.access(`${directory}/${name}`)
+      return true
+    } catch {
+      // keep looking
+    }
+  }
+  return false
 }

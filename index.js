@@ -11,10 +11,16 @@
 
 import { normalizeConfig } from './src/config.js'
 import { FactsClient } from './src/facts.js'
+import { createGuard } from './src/guard.js'
 import { rolePrompt } from './src/prompt.js'
+import { createCcrApproveTool } from './src/tools/ccr-approve.js'
+import { createCommonsApproveTool } from './src/tools/commons-approve.js'
+import { createCommonsPublishTool } from './src/tools/commons-publish.js'
+import { createCcrSubmitTool } from './src/tools/ccr-submit.js'
 import { createFactsCheckTool } from './src/tools/facts-check.js'
 import { createNodeCreateTool } from './src/tools/node-create.js'
 import { createNodeIntegrateTool } from './src/tools/node-integrate.js'
+import { createNodeReleaseTool } from './src/tools/node-release.js'
 import { createNodeSpecFreezeTool } from './src/tools/node-spec-freeze.js'
 import { createNodeStatusTool } from './src/tools/node-status.js'
 import { createNodeVerifyTool } from './src/tools/node-verify.js'
@@ -53,6 +59,11 @@ function roleTools(config) {
         createNodeCreateTool(config),
         createNodeSpecFreezeTool(config),
         createNodeIntegrateTool(config),
+        createNodeReleaseTool(config),
+        createCcrSubmitTool(config),
+        createCcrApproveTool(config),
+        createCommonsPublishTool(config),
+        createCommonsApproveTool(config),
       ]
     case 'M2':
       return [
@@ -60,6 +71,8 @@ function roleTools(config) {
         createNodeWorkStartTool(config),
         createNodeWorkCommitTool(config),
         createNodeIntegrateTool(config),
+        createCcrSubmitTool(config),
+        createCommonsPublishTool(config),
       ]
     case 'V4':
       return [createNodeVerifyTool(config)]
@@ -89,4 +102,6 @@ export function apply(ctx, config) {
   for (const definition of tools) {
     ctx.effect(() => ctx.tools.register(definition), `gaf.tool.${definition.name}`)
   }
+
+  ctx.effect(() => ctx.tools.guard(createGuard()), 'gaf.guard')
 }
