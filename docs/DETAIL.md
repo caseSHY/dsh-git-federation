@@ -22,12 +22,13 @@ This alpha currently registers:
 - `gaf_status` — read-only composition diagnostic;
 - `facts_check` — read-only factcli consistency check, the fact-consistency
   evidence input;
-- `node_create`, `node_spec_freeze`, `node_new_generation`, `node_status`,
-  `node_work_start`, `node_work_commit`, `node_verify`, `node_integrate`,
-  `node_release` — the
-  Git-ref node state machine: spec freeze, isolated worktree, work ref CAS,
-  independent G6 verification with factcli evidence, `merge-tree` parent
-  assembly, and a release-switch-gated G7 local tag;
+- `node_create`, `node_spec_freeze`, `node_decompose`, `node_governance`,
+  `node_new_generation`, `node_status`, `node_work_start`, `node_work_commit`,
+  `node_verify`, `node_integrate`, `node_release`, `node_recover` — the
+  Git-ref node state machine: spec freeze, G4 coverage gap blocking, CIR/Wish
+  Coverage records, isolated worktree, work ref CAS, independent G6
+  verification with factcli evidence, `merge-tree` parent assembly, read-only
+  restart recovery, and a release-switch-gated G7 local tag;
 - `ccr_submit` / `ccr_approve` — contract change requests with non-self
   approval and a decision that only authorizes a new generation;
 - `commons_publish` / `commons_approve` — shared assets in separately governed

@@ -25,7 +25,7 @@
 | Git 最低版本 | `2.40`（本机实测 `2.56.1`） |
 | factcli | 可选，`0.0.11.a` 实测 |
 | 预设 | 3 个（lead / node / verifier） |
-| 工具 | 15 个工具定义（按角色注册，共 25 个挂载）：`gaf_status`、`facts_check`、`node.*`（create/spec.freeze/new-generation/status/work.start/work.commit/verify/integrate/release）、`ccr.*`、`commons.*` |
+| 工具 | 18 个工具定义（按角色注册，共 31 个挂载）：`gaf_status`、`facts_check`、`node.*`（create/spec.freeze/decompose/governance/new-generation/status/work.start/work.commit/verify/integrate/release/recover）、`ccr.*`、`commons.*` |
 | 端到端验证 | 无真实 LLM 推理测试；已用本地 mock Messages API 跑通真实 DSH agent loop 的 `gaf_status`/`node_create` |
 | 发布 | G7 本地 tag + 可选本地 Git bundle/checksum + rollback plan 校验；不 push、不建 GitHub Release |
 | Client 面板 | Settings → Plugins → **GAF** 只读节点面板；Host 路由 `GET /gaf/status?root=...` |
@@ -112,6 +112,11 @@ go install github.com/caseSHY/factcli/cmd/facts@latest
 `node_release` 遵循绑定配置：`tagPattern` 决定 tag 名；`bundle.enabled` 时生成
 `.dsh/releases/<version>.bundle` 与 SHA-256；`rollback.required` 时要求
 `rollback.plan` 文件存在；`github.release: true` 被拒绝，因为这个路径只做本地发布。
+
+G4 在进入 working 前自动检查 coverage；缺口会阻断（不会创建 worktree）。
+`node_governance` 把 CIR/Wish Coverage 写进同一 G4 evidence（`concept-review.json`、
+`wish-coverage.json`），G4 通过后才可开始工作。`node_recover` 在重启后验证 refs
+一致性与 gate 链，不写状态。
 
 ### 工具命名
 

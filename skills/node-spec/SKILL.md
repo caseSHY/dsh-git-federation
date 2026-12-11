@@ -79,6 +79,7 @@ be mapped to a child or to parent orchestration; a gap blocks `working`.
 
 - [ ] Public section is sufficient to implement without reading internals.
 - [ ] Scope is minimal and excludes siblings.
-- [ ] Coverage gap count is zero.
+- [ ] Coverage gap count is zero (`node_decompose` checks each obligation's `coveredBy`).
+- [ ] CIR/Wish Coverage recorded with `node_governance` (acceptance examples mandatory).
 - [ ] Generation is new if any contract byte changed.
 - [ ] The spec commit hash is recorded before work starts.

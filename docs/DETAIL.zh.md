@@ -17,9 +17,11 @@
 
 - `gaf_status` — 只读组合诊断；
 - `facts_check` — 只读 factcli 一致性检查，作为事实证据输入；
-- `node_create / spec.freeze / new-generation / status / work.start / work.commit /
-  verify / integrate / release` — Git ref 节点状态机：spec 冻结、隔离 worktree、
-  work ref CAS、带 factcli 的独立 G6、`merge-tree` 父组装、受发布开关约束的
+- `node_create / node_spec_freeze / node_decompose / node_governance /
+  node_new_generation / node_status / node_work_start / node_work_commit /
+  node_verify / node_integrate / node_release / node_recover` — Git ref 节点状态机：
+  spec 冻结、G4 覆盖缺口阻断、CIR/Wish Coverage、隔离 worktree、work ref CAS、
+  带 factcli 的独立 G6、`merge-tree` 父组装、重启只读恢复、受发布开关约束的
   本地标签、可选本地 bundle/checksum 和 rollback plan；
 - `ccr_submit / ccr_approve` — 契约变更请求，非自审；批准只授权新 generation；
 - `commons_publish / commons_approve` — 公地资产，独立 ref、非自审。

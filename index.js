@@ -21,8 +21,11 @@ import { createCommonsPublishTool } from './src/tools/commons-publish.js'
 import { createCcrSubmitTool } from './src/tools/ccr-submit.js'
 import { createFactsCheckTool } from './src/tools/facts-check.js'
 import { createNodeCreateTool } from './src/tools/node-create.js'
+import { createNodeDecomposeTool } from './src/tools/node-decompose.js'
+import { createNodeGovernanceTool } from './src/tools/node-governance.js'
 import { createNodeIntegrateTool } from './src/tools/node-integrate.js'
 import { createNodeNewGenerationTool } from './src/tools/node-new-generation.js'
+import { createNodeRecoverTool } from './src/tools/node-recover.js'
 import { createNodeReleaseTool } from './src/tools/node-release.js'
 import { createNodeSpecFreezeTool } from './src/tools/node-spec-freeze.js'
 import { createNodeStatusTool } from './src/tools/node-status.js'
@@ -47,6 +50,7 @@ function commonTools(config, facts, guardStats) {
     createStatusTool(config, guardStats),
     createFactsCheckTool(config, facts),
     createNodeStatusTool(config),
+    createNodeRecoverTool(config),
   ]
 }
 
@@ -61,6 +65,8 @@ function roleTools(config, sessions) {
       return [
         createNodeCreateTool(config),
         createNodeSpecFreezeTool(config),
+        createNodeDecomposeTool(config),
+        createNodeGovernanceTool(config),
         createNodeNewGenerationTool(config),
         createNodeIntegrateTool(config),
         createNodeReleaseTool(config),
@@ -72,6 +78,7 @@ function roleTools(config, sessions) {
     case 'M2':
       return [
         createNodeCreateTool(config),
+        createNodeDecomposeTool(config),
         createNodeWorkStartTool(config, sessions),
         createNodeWorkCommitTool(config),
         createNodeIntegrateTool(config),

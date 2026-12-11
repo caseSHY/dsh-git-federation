@@ -114,6 +114,7 @@ export async function writeSpecCommit(git, input) {
  *   node: string; generation: number; gate: string;
  *   evidence: Record<string, any>; report: string;
  *   logs?: Record<string, string>; parents?: string[];
+ *   files?: Array<{ path: string; content: string }>;
  * }} input
  * @returns {Promise<{ commit: string; tree: string; evidenceHash: string; ref: string }>}
  */
@@ -128,6 +129,14 @@ export async function writeEvidenceCommit(git, input) {
   for (const [name, text] of Object.entries(input.logs ?? {})) {
     if (!/^[A-Za-z0-9._-]+$/.test(name)) fail('INVALID_ARGUMENT', `invalid evidence log name: ${name}`)
     files.push({ path: `logs/${name}`, content: text })
+  }
+  for (const file of input.files ?? []) {
+    if (typeof file?.path !== 'string' || file.path === '' || typeof file.content !== 'string') {
+      fail('INVALID_ARGUMENT', 'evidence extra files need path and string content')
+    }
+    if (file.path.includes('..') || file.path.startsWith('/')) fail('INVALID_ARGUMENT', `invalid evidence path: ${file.path}`)
+    if (files.some(existing => existing.path === file.path)) fail('INVALID_ARGUMENT', `duplicate evidence path: ${file.path}`)
+    files.push({ path: file.path, content: file.content })
   }
   const evidenceHash = sha256Text(files.map(file => `${file.path}\0${file.content}`).join('\0'))
   const tree = await git.writeTree(files)

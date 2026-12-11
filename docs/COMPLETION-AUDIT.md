@@ -1,0 +1,57 @@
+# 开发完成度审计 — 2026-12-12
+
+对照：`人机协作架构设计/`、`人机架构设计-DSH预设模式插件开发计划/`（E1–E20，P0-01–P0-14）。
+
+## 总览
+
+| 批次 | 状态 | 证据 / 剩余 |
+|---|---|---|
+| E1 API 核实 | done | `docs/API-VERIFICATION.md`、Inspect 查询 |
+| E2 Git 原语/fixture | done | integration：update-ref/commit-tree/mktree/worktree/sparse/merge-tree |
+| E3 bundle + Host | done | bundle 安装、preset 行 active |
+| E4 3 preset | partial | 3 inline preset active；node/verifier 的 scope 拒绝启动仍依赖后续 scheduler |
+| E5 Default/Config | partial | config snapshot/default 文件生成；无完整 WISH→REQ/ARCH 生成 |
+| E6 GitStore/只读 | done | `gaf_status`、`node_status` |
+| E7 状态树 | done | `node.json/scope.json/evidence.index.json` |
+| E8 CAS 事务 | done | `test/integration/cas.test.js` + 全链路事务 |
+| E9 四阶段 | done (basic) | released/new-generation/superseded |
+| E10 spec/coverage/CIR/WC | done (basic) | `node_decompose`（G4 coverage 缺口阻断）、`node_governance`（CIR/WC） |
+| E11 worktree | done | lock/独立目录 |
+| E12 sparse | done | scope sparse |
+| E13 merge-tree | done | pass/conflict |
+| E14 tools/hooks/guard/restrict | partial | role tools、field guard、turn/end、disposed；`agent/created` scope/restrict、post-execute/inject 未完成 |
+| E15 subagent/commons | partial | commons 完成；子 Agent 冷启动/scope marker/Scheduler 未完成 |
+| E16 G6/EO/CG | partial | G6/facts/quality；EQ 重跑、公地消费者清单未完成 |
+| E17 CCR/recovery/UI | partial | CCR、new-generation、`node_recover`、只读面板；CCR inbox/完整恢复演练未完成 |
+| E18 UI gate/CCR | partial | 面板节点/gate 计数；gate 明细/CCR inbox 未完成 |
+| E19 G7/release/install | done (local) | tag/bundle/checksum/rollback plan；不 push、不 GitHub Release |
+| E20 demo/delivery | partial | 测试/文档/截图；演示脚本、P0 报告、安装卸载回归未完成 |
+
+## P0 验收
+
+| ID | 状态 | 证据 / 缺口 |
+|---|---|---|
+| P0-01 状态树/字段 | done | integration + MODEL |
+| P0-02 spec 双轨 + coverage | done | `coverageGaps`、`node_decompose`、work start G4 |
+| P0-03 worktree/sparse | done | integration |
+| P0-04 CAS 冲突 | done | `test/integration/cas.test.js` |
+| P0-05 merge-tree 冲突 | done | `node_integrate` conflict test |
+| P0-06 evidence 同事务 | done | node+evidence updateRefs |
+| P0-07 release 关闭 | done | release tests |
+| P0-08 重启恢复 | done (read-only) | `node_recover` hash/gate check |
+| P0-09 Commons ref | done (basic) | publish/approve/non-self |
+| P0-10 Hook/上下文 | partial | guard/turn-end/disposed；post-execute/inject 未完成 |
+| P0-11 CIR | done (tool) | `node_governance` concept-review G4 |
+| P0-12 Wish Coverage | done (tool) | `node_governance` wish-coverage G4 |
+| P0-13 Evidence Quality | done | G6 quality/replay |
+| P0-14 Release Stage | done | enabled/stage/rollback/bundle |
+
+## 下一步（按风险/依赖）
+
+1. `node_dispatch` + `agent/created` scope marker：A1 创建子 Agent（M2/V4），注入 node/generation/spec/worktree，无 scope 拒绝启动。
+2. `agent/created` / `ctx.tools.restrict` / `tools/post-execute`：角色可见性、最小上下文、只观测不改语义。
+3. UI gate 明细 + CCR inbox；恢复演练脚本。
+4. E20 演示脚本、P0 报告、安装/卸载回归、Windows/CI 记录。
+5. E5 只有 WISH 时的 REQ/ARCH 默认生成（可先做最小模板 + 人工确认门）。
+
+> 结论：核心状态机、证据、覆盖/治理工具已落地；剩余主要是 E4/E14/E15 的 Agent 编排与 UI/交付。未达到可宣称“20 批全部完成”的程度。

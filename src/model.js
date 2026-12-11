@@ -249,6 +249,52 @@ function trimSlash(value) {
   return value.replace(/\/+$/, '')
 }
 
+
+
+/**
+ * Find structural coverage gaps. Each parent obligation must be an object with
+ * an `id` and a `coveredBy` target: a child id, `parent`, or `orchestration`.
+ * Empty arrays are valid leaves; strings are rejected because they carry no
+ * machine-checkable owner.
+ * @param {Record<string, any>} coverage
+ * @param {string[]} [children]
+ * @returns {Array<{ key: string; index: number; id: string | null; reason: string }>}
+ */
+export function coverageGaps(coverage, children = Array.isArray(coverage?.children) ? coverage.children : []) {
+  const childSet = new Set(children)
+  const orchestration = Array.isArray(coverage?.orchestration) ? coverage.orchestration : []
+  const gaps = []
+  for (const key of ['inputs', 'outputs', 'errors', 'invariants', 'nonFunctional']) {
+    const entries = Array.isArray(coverage?.[key]) ? coverage[key] : []
+    for (let index = 0; index < entries.length; index++) {
+      const entry = entries[index]
+      if (entry === null || typeof entry !== 'object' || Array.isArray(entry)) {
+        gaps.push({ key, index, id: null, reason: 'obligation must be an object with id and coveredBy' })
+        continue
+      }
+      const id = typeof entry.id === 'string' && entry.id !== '' ? entry.id : null
+      if (id === null) {
+        gaps.push({ key, index, id: null, reason: 'obligation is missing a string id' })
+        continue
+      }
+      const targets = Array.isArray(entry.coveredBy) ? entry.coveredBy : [entry.coveredBy]
+      if (targets.length === 0 || targets.some(target => typeof target !== 'string' || target === '')) {
+        gaps.push({ key, index, id, reason: 'obligation coveredBy must name a child, parent, or orchestration' })
+        continue
+      }
+      for (const target of targets) {
+        if (target !== 'parent' && target !== 'orchestration' && !childSet.has(target)) {
+          gaps.push({ key, index, id, reason: `coveredBy target does not exist: ${target}` })
+        }
+        if (target === 'orchestration' && orchestration.length === 0) {
+          gaps.push({ key, index, id, reason: 'coveredBy=orchestration but orchestration is empty' })
+        }
+      }
+    }
+  }
+  return gaps
+}
+
 /**
  * Build the canonical `node.json` for a newly created node.
  * @param {{

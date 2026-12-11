@@ -5,7 +5,7 @@
  */
 
 import { fail } from '../errors.js'
-import { assertGeneration, assertNodeId } from '../model.js'
+import { assertGeneration, assertNodeId, coverageGaps } from '../model.js'
 import { ensureNodeWorktree, findWorktree, resolveWorktreePath } from '../worktree.js'
 import {
   booleanSchema,
@@ -23,6 +23,7 @@ import {
   commitNodeStateAndRefs,
   hashScope,
   loadNode,
+  readGateFile,
   repoContext,
   writeGateEvidence,
 } from './gaf-common.js'
@@ -102,6 +103,22 @@ export function createNodeWorkStartTool(config, sessions) {
       const baseOid = await git.commitOid(state.node.workRef)
       if (baseOid === null) fail('SPEC_MISMATCH', `work base is missing: ${state.node.workRef}`)
 
+      // G4 is the structural gate for entering work. Governance evidence may
+      // carry coverage; otherwise fall back to the immutable spec's coverage.
+      let coverage = null
+      if (state.node.gates?.G4 !== undefined) {
+        const text = await readGateFile(git, id, state.node.generation, 'G4', 'coverage.json', config.refsNamespace)
+        if (text !== null) {
+          try { coverage = JSON.parse(text) } catch { fail('SPEC_MISMATCH', `G4 coverage is not JSON: ${state.node.gates.G4}`) }
+        }
+      }
+      if (coverage === null) {
+        coverage = await git.readJson(state.node.specRef, 'coverage.json')
+      }
+      if (coverage === null) fail('SPEC_MISMATCH', `coverage is missing for ${id}`)
+      const gaps = coverageGaps(coverage, state.node.children ?? [])
+      if (gaps.length > 0) fail('GATE_FAILED', 'coverage has gaps; working is blocked', { gaps })
+
       const worktree = await ensureNodeWorktree(git, root, state.node, state.scope, config, baseOid)
       const evidence = buildEvidence({
         node: state.node,
@@ -122,17 +139,40 @@ export function createNodeWorkStartTool(config, sessions) {
         evidence,
         report: `G3 worktree: ${worktree.path}\nbase: ${baseOid}\nsparse: ${state.scope.sparse.join(', ')}`,
       })
+      const gates = { ...(state.node.gates ?? {}), G3: gate.ref }
+      const evidenceGates = { ...(state.evidenceIndex.gates ?? {}), G3: gate.ref }
+      const updates = [gate.update]
+      if (state.node.gates?.G4 === undefined) {
+        const coverageEvidence = buildEvidence({
+          node: state.node,
+          gate: 'G4',
+          role: config.role,
+          inputs: { specHash: state.node.specHash, children: state.node.children ?? [] },
+          outputs: { gaps: 0, coverage: state.node.specRef },
+          result: { status: 'pass' },
+        })
+        const coverageGate = await writeGateEvidence(git, {
+          node: state.node,
+          gate: 'G4',
+          evidence: coverageEvidence,
+          report: `G4 coverage ${id}@${state.node.generation}: no gaps`,
+          files: [{ path: 'coverage.json', content: `${JSON.stringify(coverage, null, 2)}\n` }],
+        })
+        gates.G4 = coverageGate.ref
+        evidenceGates.G4 = coverageGate.ref
+        updates.push(coverageGate.update)
+      }
       const node = {
         ...state.node,
         phase: 'working',
         status: 'active',
         workTreeHash: await git.treeOid(baseOid),
-        gates: { ...(state.node.gates ?? {}), G3: gate.ref },
+        gates,
         updatedAt: new Date().toISOString(),
       }
       const evidenceIndex = {
         ...state.evidenceIndex,
-        gates: { ...(state.evidenceIndex.gates ?? {}), G3: gate.ref },
+        gates: evidenceGates,
         updatedAt: new Date().toISOString(),
       }
       try {
@@ -141,7 +181,7 @@ export function createNodeWorkStartTool(config, sessions) {
           node,
           scope: state.scope,
           evidenceIndex,
-          updates: [gate.update],
+          updates,
           gate: 'G3',
         })
       } catch (error) {

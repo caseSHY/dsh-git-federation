@@ -102,6 +102,7 @@ export function buildEvidence(input) {
  *   node: { id: string; generation: number; gates: Record<string, string> };
  *   gate: string; evidence: Record<string, any>; report: string;
  *   logs?: Record<string, string>;
+ *   files?: Array<{ path: string; content: string }>;
  * }} input
  * @returns {Promise<{ ref: string; commit: string; tree: string; update: { ref: string; newOid: string; oldOid: string | null; create: boolean } }>}
  */
@@ -115,6 +116,7 @@ export async function writeGateEvidence(git, input) {
     evidence: input.evidence,
     report: input.report,
     logs: input.logs,
+    files: input.files,
     parents: oldOid === null ? [] : [oldOid],
   })
   return {
@@ -128,6 +130,24 @@ export async function writeGateEvidence(git, input) {
       create: oldOid === null,
     },
   }
+}
+
+/**
+ * Read one extra file from an existing gate evidence commit.
+ * @param {GitStore} git
+ * @param {string} id
+ * @param {number} generation
+ * @param {string} gate
+ * @param {string} file
+ * @param {string} [namespace]
+ * @returns {Promise<string | null>}
+ */
+export async function readGateFile(git, id, generation, gate, file, namespace = 'refs/dsh') {
+  const ref = `${namespace.replace(/\/+$/, '')}/evidence/${id}/${generation}/${gate}`
+  const oid = await git.commitOid(ref)
+  if (oid === null) return null
+  const buffer = await git.readFile(oid, file)
+  return buffer === null ? null : buffer.toString('utf8')
 }
 
 /**
