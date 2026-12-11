@@ -21,11 +21,17 @@ This alpha currently registers:
 
 - `gaf.status` — read-only composition diagnostic;
 - `facts.check` — read-only factcli consistency check, the fact-consistency
-  evidence input.
+  evidence input;
+- `node.create`, `node.spec.freeze`, `node.status`, `node.work.start`,
+  `node.work.commit`, `node.verify`, `node.integrate` — the Git-ref node state
+  machine: spec freeze, isolated worktree, work ref CAS, independent G6
+  verification and `merge-tree` parent assembly.
 
-The `node.*`/`ccr.*` tools and the ref state machine are being implemented in
-the milestones tracked by [ROADMAP.md](ROADMAP.md); this page states only
-capabilities that have been implemented and unit-tested.
+The role boundary is physical: the V4 preset does not register a write tool,
+the M2 preset does not register a release/approve tool, and A1 does not
+register implementation tools. `ccr.*`, `commons.*`, release, hooks and the
+Client dashboard are tracked in [ROADMAP.md](ROADMAP.md); this page states only
+capabilities that have been implemented and tested.
 
 ## Usage
 
@@ -41,6 +47,19 @@ Then use `facts.check` before claiming fact consistency:
 ```text
 Run facts.check for the files we edited and report drift/blocked slots.
 ```
+
+A minimal node flow in one repository:
+
+```text
+Lead:   Run node.create for demo with this spec/scope, then node.spec.freeze.
+Node:   Run node.work.start for demo; edit the files; run node.work.commit.
+Verifier: Run node.verify for demo with ["npm","test"] and the quality record.
+Lead:   Run node.integrate with parent and child ids.
+```
+
+`refs/dsh/nodes/<id>` is the state; the worktree is the only place to write
+implementation files; a failed G6 keeps block evidence and does not advance the
+node.
 
 ## Limits
 

@@ -25,7 +25,7 @@
 | Git 最低版本 | `2.40`（本机实测 `2.56.1`） |
 | factcli | 可选，`0.0.11.a` 实测 |
 | 预设 | 3 个（lead / node / verifier） |
-| 工具 | `gaf.status`、`facts.check`（当前）；`node.*` / `ccr.*` 按里程碑加入 |
+| 工具 | `gaf.status`、`facts.check`、`node.create`、`node.spec.freeze`、`node.status`、`node.work.start`、`node.work.commit`、`node.verify`、`node.integrate`；`ccr.*`/`commons.*`/`node.release` 待后续里程碑 |
 | 兼容策略 | 无旧 preset / 旧 schema / 迁移窗口 |
 
 > 里程碑与每批完成定义见 [`docs/ROADMAP.md`](docs/ROADMAP.md)；当前 API 核实记录见 [`docs/API-VERIFICATION.md`](docs/API-VERIFICATION.md)。
@@ -85,6 +85,32 @@ go install github.com/caseSHY/factcli/cmd/facts@latest
 只读诊断：版本、角色、预设、仓库根、`refs` 命名空间、`factsPath`/`gitPath`、平台。
 用于新会话确认插件加载正确。
 
+### `node.*`
+
+按角色注册（角色即权限边界）：
+
+| 工具 | 角色 | 作用 |
+|---|---|---|
+| `node.create` | A1 / M2 | 冻结 spec、建 work base、写 G1 证据，一个 ref 事务 |
+| `node.spec.freeze` | A1 | 校验 specHash；generation 内契约不可改 |
+| `node.status` | 全部 | 读节点/列节点 |
+| `node.work.start` | M2 | 建锁定 worktree、sparse scope、写 G3 证据 |
+| `node.work.commit` | M2 | 在 worktree 内提交并 CAS 推进 work ref |
+| `node.verify` | V4 | 独立 checkout、argv 重跑、tree/clean 校验、写 G6 |
+| `node.integrate` | A1 / M2 | `merge-tree --write-tree` 父组装，冲突不写状态 |
+
+一个最短闭环：
+
+```text
+A1: node.create → node.spec.freeze
+M2: node.work.start → (实现) → node.work.commit
+V4: node.verify
+A1/M2: node.integrate
+```
+
+`node.work.commit` 是 hooks 落地前的显式收口；`turn/end` 自动提交落地后会成为
+唯一路径（见路线图）。
+
 ### `facts.check`
 
 只读事实一致性检查（factcli 集成）：
@@ -116,10 +142,24 @@ dsh-git-federation/
     facts.js                factcli 适配器（check/describe/hook）
     prompt.js               角色提示词
     errors.js               稳定错误码
+    git.js                  Git plumbing + CAS ref 事务
+    config-store.js         config 快照（refs/dsh/config）
+    model.js                节点/scope/coverage/canonical JSON
+    state.js                state/spec/evidence commit
+    worktree.js             worktree / sparse / cleanup
+    exec.js                 无 shell argv 执行
     tools/
       common.js             工具参数/路径校验
+      gaf-common.js         repo 上下文、状态事务、证据
       status.js             gaf.status
       facts-check.js        facts.check
+      node-create.js        node.create
+      node-spec-freeze.js   node.spec.freeze
+      node-status.js        node.status
+      node-work-start.js    node.work.start
+      node-work-commit.js   node.work.commit
+      node-verify.js        node.verify
+      node-integrate.js     node.integrate
   skills/                   GAF 技能（node-spec / git-evidence / facts-gate）
   docs/                     DETAIL / API-VERIFICATION / ROADMAP
   locale/                   en / zh

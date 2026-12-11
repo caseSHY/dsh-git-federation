@@ -47,7 +47,6 @@ export function stringSchema(description, options = {}) {
   return {
     type: 'string',
     description,
-    ...(options.maxLength === undefined ? {} : { maxLength: options.maxLength }),
     ...(options.enum === undefined ? {} : { enum: options.enum }),
     ...(options.default === undefined ? {} : { default: options.default }),
   }
@@ -62,8 +61,6 @@ export function integerSchema(description, options = {}) {
   return {
     type: 'integer',
     description,
-    ...(options.minimum === undefined ? {} : { minimum: options.minimum }),
-    ...(options.maximum === undefined ? {} : { maximum: options.maximum }),
     ...(options.default === undefined ? {} : { default: options.default }),
   }
 }

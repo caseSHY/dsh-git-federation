@@ -1,0 +1,86 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { apply } from '../../index.js'
+
+/**
+ * Minimal Cordis-shaped context that records registrations.
+ * @returns {{ ctx: any; tools: any[]; sections: any[]; dispose: () => void }}
+ */
+function makeCtx() {
+  const tools = []
+  const sections = []
+  const disposers = []
+  const ctx = {
+    effect(callback) {
+      const disposer = callback()
+      if (typeof disposer === 'function') disposers.push(disposer)
+      return disposer
+    },
+    tools: {
+      register(definition) {
+        tools.push(definition)
+        return () => {}
+      },
+    },
+    systemPrompt: {
+      section(section) {
+        sections.push(section)
+        return () => {}
+      },
+    },
+  }
+  return { ctx, tools, sections, dispose: () => { for (const disposer of disposers.reverse()) disposer() } }
+}
+
+function namesFor(role) {
+  const mock = makeCtx()
+  apply(mock.ctx, { role })
+  return {
+    names: mock.tools.map(tool => tool.name).sort(),
+    tools: mock.tools,
+    sections: mock.sections,
+    dispose: mock.dispose,
+  }
+}
+
+test('A1 registers lead tools and no verifier/implementer tool', () => {
+  const registered = namesFor('A1')
+  assert.deepEqual(registered.names, [
+    'facts.check', 'gaf.status', 'node.create', 'node.integrate', 'node.spec.freeze', 'node.status',
+  ])
+  assert.equal(registered.sections.length, 1)
+  assert.match(registered.sections[0].text, /A1 lead architect/)
+  registered.dispose()
+})
+
+test('M2 registers work tools but no verify tool', () => {
+  const registered = namesFor('M2')
+  assert.deepEqual(registered.names, [
+    'facts.check', 'gaf.status', 'node.create', 'node.integrate', 'node.status', 'node.work.commit', 'node.work.start',
+  ])
+  assert.equal(registered.names.includes('node.verify'), false)
+  assert.match(registered.sections[0].text, /M2 implementation node/)
+  registered.dispose()
+})
+
+test('V4 registers verify/read tools and no write tool', () => {
+  const registered = namesFor('V4')
+  assert.deepEqual(registered.names, ['facts.check', 'gaf.status', 'node.status', 'node.verify'])
+  assert.match(registered.sections[0].text, /V4 independent verifier/)
+  registered.dispose()
+})
+
+test('every registered tool has the mandatory definition shape', () => {
+  for (const role of ['A1', 'M2', 'V4']) {
+    const registered = namesFor(role)
+    for (const tool of registered.tools) {
+      assert.equal(typeof tool.name, 'string')
+      assert.equal(typeof tool.description, 'string')
+      assert.equal(typeof tool.parameters, 'object')
+      assert.equal(typeof tool.output.render, 'function')
+      assert.equal(typeof tool.output.schema, 'object')
+      assert.equal(typeof tool.execute, 'function')
+    }
+    registered.dispose()
+  }
+})
