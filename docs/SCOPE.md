@@ -45,6 +45,21 @@ A1；子 Agent 是独立预设/独立会话，不继承父对话历史。
 - `.dsh/` 自动加入 `.git/info/exclude`，不会被 `turn/end` 发布进 work ref；
 - marker 只提供上下文，**不是授权**；工具仍显式接收 node id，guard 仍保护 refs。
 
+## 真实 DSH 验证
+
+用一次性 headless profile（base A1 plugin + 注册 `git-federation-node` preset + mock
+Messages API）跑通：
+
+1. 父 Agent 调 `node_dispatch`；
+2. spawn 子 Agent 的 session header 先记录父 cwd，随后
+   `working-directory/change` 切到 worktree；
+3. `agent/created` 等一个 immediate 后读到 effective cwd，验证 marker，注入
+   `GAF scope: node=... generation=...`；
+4. 子 Agent 返回 `completed`，父工具结果 `M2 dispatch.node@1: completed`。
+
+子会话日志可见 `working-directory/change`、scope 注入和 `GAF-NODE-CHILD` 子预设
+system prompt；本次验证后临时 profile/repo/mock 已删除。
+
 ## 配置
 
 ```yaml

@@ -13,20 +13,26 @@ import { validateScopeMarker } from '../scope-marker.js'
 /**
  * @param {ReturnType<typeof import('../config.js').normalizeConfig>} config
  * @param {Map<string, { id: string; generation: number; worktree: string; root: string }>} sessions
+ * @param {() => any} [getWorkingDirectory]
  * @returns {(payload: { agent: any }) => Promise<void>}
  */
-export function createAgentCreatedHook(config, sessions) {
+export function createAgentCreatedHook(config, sessions, getWorkingDirectory) {
   return async (payload) => {
     const agent = payload?.agent
     if (agent === undefined) return
     const cwd = agent.session?.header?.cwd
+    const workingDirectory = typeof getWorkingDirectory === 'function' ? getWorkingDirectory() : undefined
+    // Subagent setup commits the child working directory immediately after
+    // creation; one immediate turn lets workingDirectory.get() observe it.
+    await new Promise(resolve => setImmediate(resolve))
+    const effective = typeof workingDirectory?.get === 'function' ? workingDirectory.get(agent.session) : cwd
     if (config.role === 'M2' || config.role === 'V4') {
-      if (typeof cwd !== 'string' || cwd === '') {
+      if (typeof effective !== 'string' || effective === '') {
         throw new Error(`GAF ${config.role} scope unavailable: session has no working directory`)
       }
       let scope
       try {
-        scope = await validateScopeMarker(config, cwd)
+        scope = await validateScopeMarker(config, effective)
       } catch (error) {
         throw new Error(`GAF ${config.role} scope unavailable: ${error instanceof Error ? error.message : String(error)}`)
       }
@@ -51,7 +57,7 @@ export function createAgentCreatedHook(config, sessions) {
     }
     inject(agent, [
       `GAF role: ${config.role} (${config.roleName})`,
-      `repository: ${cwd ?? config.root ?? '(session cwd)'}`,
+      `repository: ${effective ?? config.root ?? '(session cwd)'}`,
       'All authoritative state is in refs/dsh/**; use GAF tools, not raw Git plumbing.',
     ].join('\n'))
   }

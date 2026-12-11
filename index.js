@@ -36,21 +36,22 @@ import { createNodeVerifyTool } from './src/tools/node-verify.js'
 import { createNodeWorkCommitTool } from './src/tools/node-work-commit.js'
 import { createNodeWorkStartTool } from './src/tools/node-work-start.js'
 import { createStatusTool } from './src/tools/status.js'
+import { createPostExecuteHook, createToolStats } from './src/hooks/tools-post-execute.js'
 
 /** Cordis plugin name. */
 export const name = 'git-federation'
 
 /** Services this plugin requires. */
-export const inject = { required: ['tools', 'systemPrompt'], optional: ['subagents'] }
+export const inject = ['tools', 'systemPrompt']
 
 /**
  * Tools every GAF role gets.
  * @param {ReturnType<typeof normalizeConfig>} config
  * @param {FactsClient} facts
  */
-function commonTools(config, facts, guardStats) {
+function commonTools(config, facts, guardStats, toolStats) {
   return [
-    createStatusTool(config, guardStats),
+    createStatusTool(config, guardStats, toolStats),
     createFactsCheckTool(config, facts),
     createNodeStatusTool(config),
     createNodeRecoverTool(config),
@@ -62,14 +63,14 @@ function commonTools(config, facts, guardStats) {
  * preset never registers a write tool, so hiding is not prompt-dependent.
  * @param {ReturnType<typeof normalizeConfig>} config
  */
-function roleTools(config, sessions, subagents) {
+function roleTools(config, sessions, getSubagents) {
   switch (config.role) {
     case 'A1':
       return [
         createNodeCreateTool(config),
         createNodeWorkStartTool(config, sessions),
         createNodeScopeTool(config),
-        createNodeDispatchTool(config, subagents),
+        createNodeDispatchTool(config, getSubagents),
         createNodeSpecFreezeTool(config),
         createNodeDecomposeTool(config),
         createNodeGovernanceTool(config),
@@ -127,7 +128,9 @@ export function apply(ctx, config) {
   const facts = new FactsClient(cfg)
   const sessions = new Map()
   const guardStats = createGuardStats()
-  const subagents = typeof ctx.get === 'function' ? ctx.get('subagents') : ctx.subagents
+  const toolStats = createToolStats()
+  const getSubagents = () => (typeof ctx.get === 'function' ? ctx.get('subagents') : ctx.subagents)
+  const getWorkingDirectory = () => (typeof ctx.get === 'function' ? ctx.get('workingDirectory') : ctx.workingDirectory)
 
   ctx.effect(() => ctx.systemPrompt.section({
     name: 'gaf.role',
@@ -135,13 +138,14 @@ export function apply(ctx, config) {
     text: rolePrompt(cfg),
   }), 'gaf.prompt.role')
 
-  const tools = [...commonTools(cfg, facts, guardStats), ...roleTools(cfg, sessions, subagents)]
+  const tools = [...commonTools(cfg, facts, guardStats, toolStats), ...roleTools(cfg, sessions, getSubagents)]
   for (const definition of tools) {
     ctx.effect(() => ctx.tools.register(definition), `gaf.tool.${definition.name}`)
   }
 
   ctx.effect(() => ctx.tools.guard(createGuard(guardStats)), 'gaf.guard')
-  ctx.effect(() => ctx.on('agent/created', createAgentCreatedHook(cfg, sessions)), 'gaf.hook.agent-created')
+  ctx.effect(() => ctx.on('tools/post-execute', createPostExecuteHook(toolStats)), 'gaf.hook.tools-post-execute')
+  ctx.effect(() => ctx.on('agent/created', createAgentCreatedHook(cfg, sessions, getWorkingDirectory)), 'gaf.hook.agent-created')
   ctx.effect(() => ctx.on('session/event', createTurnEndHook(cfg, sessions)), 'gaf.hook.turn-end')
   ctx.effect(() => ctx.on('agent/disposed', payload => {
     sessions.delete(String(payload.agent.id))

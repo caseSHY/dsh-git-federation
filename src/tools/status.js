@@ -36,14 +36,24 @@ const OUTPUT_SCHEMA = objectSchema({
     type: 'integer',
     description: 'Number of guard denials observed in this preset lifetime.',
   },
+  toolCalls: {
+    type: 'integer',
+    description: 'Number of tool calls observed by the post-execute hook.',
+  },
+  toolErrors: {
+    type: 'integer',
+    description: 'Number of observed tool calls that rejected.',
+  },
+  lastTool: stringSchema('Last observed tool call, or empty.'),
   lastGuard: stringSchema('Last guard denial summary, or empty.'),
-}, ['schema', 'version', 'role', 'preset', 'root', 'refsNamespace', 'factsPath', 'gitPath', 'platform', 'arch', 'node', 'hasSessionCwd', 'guardDenials', 'lastGuard'])
+}, ['schema', 'version', 'role', 'preset', 'root', 'refsNamespace', 'factsPath', 'gitPath', 'platform', 'arch', 'node', 'hasSessionCwd', 'guardDenials', 'lastGuard', 'toolCalls', 'toolErrors', 'lastTool'])
 
 /**
  * @param {ReturnType<typeof import('../config.js').normalizeConfig>} config
  * @param {ReturnType<typeof import('../guard.js').createGuardStats>} [guardStats]
+ * @param {ReturnType<typeof import('../hooks/tools-post-execute.js').createToolStats>} [toolStats]
  */
-export function createStatusTool(config, guardStats) {
+export function createStatusTool(config, guardStats, toolStats) {
   return {
     name: 'gaf_status',
     description: 'Report the active GAF role, preset, repository root and CLI paths. Read-only.',
@@ -82,6 +92,11 @@ export function createStatusTool(config, guardStats) {
         lastGuard: guardStats?.last === null || guardStats?.last === undefined
           ? ''
           : `${guardStats.last.tool}/${guardStats.last.pattern} @ ${guardStats.last.at}`,
+        toolCalls: toolStats?.calls ?? 0,
+        toolErrors: toolStats?.errors ?? 0,
+        lastTool: toolStats?.last === null || toolStats?.last === undefined
+          ? ''
+          : `${toolStats.last.tool} @ ${toolStats.last.at}`,
       }
     },
   }

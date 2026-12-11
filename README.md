@@ -90,7 +90,7 @@ go install github.com/caseSHY/factcli/cmd/facts@latest
 ### `gaf_status`
 
 只读诊断：版本、角色、预设、仓库根、`refs` 命名空间、`factsPath`/`gitPath`、平台、
-`guardDenials` 与最近一次 guard 拒绝摘要。
+`guardDenials`/`lastGuard`、`toolCalls`/`toolErrors`/`lastTool`。
 用于新会话确认插件加载正确。
 
 ### `node.*`

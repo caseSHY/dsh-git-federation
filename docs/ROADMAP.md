@@ -27,7 +27,7 @@
 | E17 | CCR / recovery / UI | partial | `ccr_submit/approve` + new-generation + `node_recover` + read-only GAF settings tab; CCR inbox/recovery drill pending |
 | E18 | UI gate/CCR panels | partial | node/phase/gate-count + CCR inbox live in `settings.plugins.tab`; per-gate evidence links pending |
 | E19 | release G7/tag/bundle | partial | local annotated tag + G7 gated by bound `gaf.release.yaml`; no bundle/push/rollback automation |
-| E20 | demo/delivery | partial | `scripts/demo.mjs` repeatable G4→G7 demo; P0 report, install/uninstall regression pending |
+| E20 | demo/delivery | partial | `scripts/demo.mjs` + P0 acceptance report; install/uninstall regression, Windows/CI pending |
 
 ## Next increments
 

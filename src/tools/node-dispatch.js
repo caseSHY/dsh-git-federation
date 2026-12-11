@@ -52,9 +52,9 @@ const OUTPUT_SCHEMA = objectSchema({
 
 /**
  * @param {ReturnType<typeof import('../config.js').normalizeConfig>} config
- * @param {any} subagents optional ctx.subagents service
+ * @param {() => any} getSubagents lazy service lookup (apply-time service may not be active yet)
  */
-export function createNodeDispatchTool(config, subagents) {
+export function createNodeDispatchTool(config, getSubagents) {
   return {
     name: 'node_dispatch',
     description: DESCRIPTION,
@@ -69,6 +69,7 @@ export function createNodeDispatchTool(config, subagents) {
     isConcurrencySafe: () => false,
     async execute(args, exec) {
       if (config.role !== 'A1') fail('SCOPE_DENIED', 'node_dispatch requires the A1 lead preset')
+      const subagents = typeof getSubagents === 'function' ? getSubagents() : getSubagents
       if (subagents === undefined || typeof subagents.startActivation !== 'function') {
         fail('UNAVAILABLE', 'the subagents service is not mounted; load a subagent provider for node_dispatch')
       }

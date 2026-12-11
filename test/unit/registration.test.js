@@ -75,6 +75,7 @@ test('A1 registers lead tools and no verifier tool', () => {
   assert.equal(registered.guards.length, 1)
   assert.equal(registered.listeners.some(item => item.event === 'session/event'), true)
   assert.equal(registered.listeners.some(item => item.event === 'agent/created'), true)
+  assert.equal(registered.listeners.some(item => item.event === 'tools/post-execute'), true)
   assert.equal(registered.listeners.some(item => item.event === 'agent/disposed'), true)
   assert.match(registered.sections[0].text, /A1 lead architect/)
   registered.dispose()

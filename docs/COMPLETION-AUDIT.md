@@ -19,13 +19,13 @@
 | E11 worktree | done | lock/独立目录 |
 | E12 sparse | done | scope sparse |
 | E13 merge-tree | done | pass/conflict |
-| E14 tools/hooks/guard/restrict | partial | role tools、field guard、turn/end、disposed、agent/created scope+inject；post-execute/tools/restrict 未完成 |
-| E15 subagent/commons | done (basic) | commons 完成；`node_dispatch` 冷启动 + scope marker；无独立 Scheduler 队列/取消 |
+| E14 tools/hooks/guard/restrict | partial | role tools、field guard、turn/end、disposed、agent/created scope+inject、post-execute 观测；动态 tools/restrict 未完成 |
+| E15 subagent/commons | done (basic) | commons 完成；`node_dispatch` 冷启动 + scope marker 已在真实 DSH headless mock 验证；无独立 Scheduler 队列/取消 |
 | E16 G6/EO/CG | partial | G6/facts/quality；EQ 重跑、公地消费者清单未完成 |
 | E17 CCR/recovery/UI | partial | CCR、new-generation、`node_recover`、只读面板+CCR inbox；完整恢复演练未完成 |
 | E18 UI gate/CCR | partial | 面板节点/gate 计数 + CCR 收件箱；逐 gate 证据链接未完成 |
 | E19 G7/release/install | done (local) | tag/bundle/checksum/rollback plan；不 push、不 GitHub Release |
-| E20 demo/delivery | partial | `scripts/demo.mjs` 可重复跑通 G4→G7；P0 报告、安装/卸载回归未完成 |
+| E20 demo/delivery | partial | `scripts/demo.mjs` + `docs/P0-ACCEPTANCE.md`；安装/卸载回归、Windows/CI 未完成 |
 
 ## P0 验收
 
@@ -40,7 +40,7 @@
 | P0-07 release 关闭 | done | release tests |
 | P0-08 重启恢复 | done (read-only) | `node_recover` hash/gate check |
 | P0-09 Commons ref | done (basic) | publish/approve/non-self |
-| P0-10 Hook/上下文 | partial | guard/turn-end/disposed/agent-created+inject；post-execute 未完成 |
+| P0-10 Hook/上下文 | done (basic) | guard/turn-end/disposed/agent-created+inject/post-execute 观测；`tools/restrict` 由注册边界承担 |
 | P0-11 CIR | done (tool) | `node_governance` concept-review G4 |
 | P0-12 Wish Coverage | done (tool) | `node_governance` wish-coverage G4 |
 | P0-13 Evidence Quality | done | G6 quality/replay |
@@ -48,7 +48,7 @@
 
 ## 下一步（按风险/依赖）
 
-1. E2E：在真实 DSH 预设中跑 `node_dispatch` 的 M2/V4 冷启动（mock/真实模型均可），验证 `agent/created` 注入与 turn/end 发布。
+1. E2E：mock 模型已跑通 M2 冷启动/scope 注入；仍缺真实模型下的 M2 工具执行与 turn/end 发布验证。
 2. `ctx.tools.restrict` / `tools/post-execute`：角色可见性、只观测不改语义。
 3. UI 逐 gate 证据链接；恢复/CCR 演练脚本。
 4. E20 P0 报告、安装/卸载回归、Windows/CI 记录。

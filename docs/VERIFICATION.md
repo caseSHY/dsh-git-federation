@@ -15,7 +15,7 @@ Environment:
 node --test
 ```
 
-Result: **74 tests passed, 0 failed**. Coverage of the executable contract:
+Result: **76 tests passed, 0 failed**. Coverage of the executable contract:
 
 - config validation and role→preset mapping;
 - fake-factcli parsing, `--hook`, missing executable, slot cap;
@@ -142,6 +142,19 @@ real `write` tool:
   `matchedText`, `offset` and `hint`; the file was not created.
 
 The headless profile, mock server and repository were removed afterwards.
+
+## 6.2 Live subagent cold start
+
+A disposable headless profile mounted the A1 plugin globally and registered a
+`git-federation-node` preset, then drove a mock model through the real
+`node_dispatch` tool. The spawned child session recorded:
+
+- `working-directory/change` to `.dsh/worktrees/dispatch.node/1`;
+- `agent/inbox/spliced` with `GAF scope: node=dispatch.node generation=1 ...`;
+- child preset system prompt (`GAF-NODE-CHILD`) and `completed` result.
+
+Parent tool result: `M2 dispatch.node@1: completed`. The temporary profile,
+repository and mock server were removed afterwards.
 
 ## 7. Client dashboard
 

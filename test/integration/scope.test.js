@@ -80,7 +80,7 @@ test('node_dispatch starts the M2/V4 preset with cwd and scope-ready activation'
       })
     },
   }
-  const tool = createNodeDispatchTool(a1, fake)
+  const tool = createNodeDispatchTool(a1, () => fake)
   const m2Result = await tool.execute({ id: 'scope.node', role: 'M2', prompt: 'Implement the fixture.' }, exec)
   assert.equal(m2Result.ok, true)
   assert.equal(m2Result.output, 'child done')
