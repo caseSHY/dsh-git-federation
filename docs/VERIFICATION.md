@@ -121,8 +121,10 @@ the repo.
   `GAF Lead` in a new session and run one real task.
 - Client UI (node/gate/CCR dashboard) is not implemented.
 - `agent/created` scope marker and per-role `ctx.tools.restrict` are not
-  implemented; the `turn/end` auto-publish hook is implemented and tested but
-  only for Sessions that have called `node.work.start`.
+  implemented. The `turn/end` auto-publish handler is unit-tested and the
+  listener is registered in the live preset (diagnostic showed `broken=None`),
+  but no real session has yet produced a `turn/end` after a worktree mutation;
+  a human should confirm that path in a real GAF session.
 - Windows paths/worktrees are not tested in this environment.
 - Release bundle/push/rollback automation is not implemented; G7 is a local
   annotated tag only.
