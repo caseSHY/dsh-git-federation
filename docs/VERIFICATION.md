@@ -56,9 +56,8 @@ in each preset scope under the running Desktop profile.
 
 ## 4. Real factcli integration
 
-`facts.check` with the real binary
-(`/Users/ownfile/Documents/allyouneed/facts-tool/dist/facts`) against the
-factcli repository returned:
+`facts.check` with the real factcli binary (`$FACTS_BIN`, built from
+`github.com/caseSHY/factcli`) against the factcli repository returned:
 
 ```json
 {
