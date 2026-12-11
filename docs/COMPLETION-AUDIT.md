@@ -10,7 +10,7 @@
 | E2 Git 原语/fixture | done | integration：update-ref/commit-tree/mktree/worktree/sparse/merge-tree |
 | E3 bundle + Host | done | bundle 安装、preset 行 active |
 | E4 3 preset | done (basic) | 3 inline preset active；M2/V4 `agent/created` 无 scope 拒绝启动，A1 `node_scope`/`node_dispatch` 冷启动 |
-| E5 Default/Config | partial | config snapshot/default 文件生成；无完整 WISH→REQ/ARCH 生成 |
+| E5 Default/Config | done (basic) | `gaf_bootstrap` 从 WISH 生成 AGENTS/REQ/ARCH/WC 模板 + config 快照 |
 | E6 GitStore/只读 | done | `gaf_status`、`node_status` |
 | E7 状态树 | done | `node.json/scope.json/evidence.index.json` |
 | E8 CAS 事务 | done | `test/integration/cas.test.js` + 全链路事务 |
@@ -52,6 +52,6 @@
 2. `ctx.tools.restrict` / `tools/post-execute`：角色可见性、只观测不改语义。
 3. UI 逐 gate 证据链接；恢复/CCR 演练脚本。
 4. E20 P0 报告、安装/卸载回归、Windows/CI 记录。
-5. E5 只有 WISH 时的 REQ/ARCH 默认生成（最小模板 + 人工确认门）。
+5. 安装/卸载残留回归、Windows/CI 矩阵；可选真实模型端到端。
 
 > 结论：核心状态机、证据、覆盖/治理工具已落地；剩余主要是 E4/E14/E15 的 Agent 编排与 UI/交付。未达到可宣称“20 批全部完成”的程度。

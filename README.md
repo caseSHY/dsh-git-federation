@@ -25,7 +25,7 @@
 | Git 最低版本 | `2.40`（本机实测 `2.56.1`） |
 | factcli | 可选，`0.0.11.a` 实测 |
 | 预设 | 3 个（lead / node / verifier） |
-| 工具 | 20 个工具定义（按角色注册，共 34 个挂载）：`gaf_status`、`facts_check`、`node.*`（create/spec.freeze/decompose/dispatch/governance/new-generation/status/work.start/work.commit/verify/integrate/release/recover/scope）、`ccr.*`、`commons.*` |
+| 工具 | 21 个工具定义（按角色注册，共 35 个挂载）：`gaf_bootstrap`、`gaf_status`、`facts_check`、`node.*`（create/spec.freeze/decompose/dispatch/governance/new-generation/status/work.start/work.commit/verify/integrate/release/recover/scope）、`ccr.*`、`commons.*` |
 | 端到端验证 | 无真实 LLM 推理测试；已用本地 mock Messages API 跑通真实 DSH agent loop 的 `gaf_status`/`node_create` |
 | 发布 | G7 本地 tag + 可选本地 Git bundle/checksum + rollback plan 校验；不 push、不建 GitHub Release |
 | Client 面板 | Settings → Plugins → **GAF** 只读节点面板 + CCR 收件箱；Host 路由 `GET /gaf/status?root=...` |
@@ -195,6 +195,13 @@ spec/work/evidence/ccr/commons 计数。无 DOM/iframe 注入，不调用写接�
 
 详见 [`docs/GUARD.md`](docs/GUARD.md)。这使“状态只经 GAF 工具写”不只靠提示词，
 同时修掉了文档/脚本/`.gitignore` 的误报。
+
+### `gaf_bootstrap`
+
+A1 只有 `WISH.md` 时生成可审阅的默认文件（`AGENTS.md`、`docs/REQ-001.md`、
+`docs/ARCH.md`、`specs/WISH-COVERAGE.md`、`gaf.config.yaml`、`gaf.release.yaml`）
+并写一个 `refs/dsh/config/<n>` 快照。不会替用户编造验收；Wish Coverage 留空待 A1
+用 `node_governance` 填 acceptance。
 
 ### `facts_check`
 

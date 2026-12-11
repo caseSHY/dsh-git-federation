@@ -12,7 +12,7 @@
 | E2 | Git primitive verification + fixture | done | integration tests exercise `update-ref --stdin`, `commit-tree`, `mktree`, `worktree`, `sparse-checkout`, `merge-tree` |
 | E3 | bundle + Host plugin entry | done | installed as `@local/dsh-git-federation`; preset rows active |
 | E4 | 3 presets lead/node/verifier | done (basic) | `cordis.patch.yml`; M2/V4 scope refusal + `node_dispatch` |
-| E5 | config snapshot + defaults | partial | `config-store.js` snapshots WISH/AGENTS/gaf.*/specs/docs and generates a minimal `gaf.config.yaml`; no WISH→REQ/ARCH translation yet |
+| E5 | config snapshot + defaults | done (basic) | `config-store.js` + `gaf_bootstrap` WISH→AGENTS/REQ/ARCH/WC templates + config snapshot |
 | E6 | GitStore + read-only tools | done | `gaf_status`, `node_status`; unit + integration tests |
 | E7 | state tree node/scope/evidence-index | done | `state.js`; integration test reads all three files back |
 | E8 | `update-ref --stdin` CAS transaction | done | every create/work/verify/integrate uses one transaction; conflict test |

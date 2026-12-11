@@ -15,7 +15,7 @@ Environment:
 node --test
 ```
 
-Result: **76 tests passed, 0 failed**. Coverage of the executable contract:
+Result: **79 tests passed, 0 failed**. Coverage of the executable contract:
 
 - config validation and role→preset mapping;
 - fake-factcli parsing, `--hook`, missing executable, slot cap;
@@ -53,10 +53,10 @@ enumerating all 15 names against the pattern.
 ## 2. DSH schema acceptance
 
 The installed `@deepseek-ai/dsh-tools` `assertSupportedJsonSchema` accepted all
-**34 role-scoped tool registrations** (20 unique definitions) — parameters and
+**35 role-scoped tool registrations** (21 unique definitions) — parameters and
 output — across the three roles.
 `validateJsonSchemaValue` accepted the live results from create/start/commit/
-verify/integrate/status/ccr/release/commons/new-generation/decompose/governance/recover/scope/dispatch flows. This catches the DSH
+verify/integrate/status/ccr/release/commons/new-generation/decompose/governance/recover/scope/dispatch/bootstrap flows. This catches the DSH
 schema-subset pitfalls that a plain JSON-Schema linter misses (e.g. `maxLength`
 is unsupported).
 

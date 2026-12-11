@@ -21,6 +21,7 @@ import { createCommonsApproveTool } from './src/tools/commons-approve.js'
 import { createCommonsPublishTool } from './src/tools/commons-publish.js'
 import { createCcrSubmitTool } from './src/tools/ccr-submit.js'
 import { createFactsCheckTool } from './src/tools/facts-check.js'
+import { createGafBootstrapTool } from './src/tools/gaf-bootstrap.js'
 import { createNodeCreateTool } from './src/tools/node-create.js'
 import { createNodeDecomposeTool } from './src/tools/node-decompose.js'
 import { createNodeDispatchTool } from './src/tools/node-dispatch.js'
@@ -67,6 +68,7 @@ function roleTools(config, sessions, getSubagents) {
   switch (config.role) {
     case 'A1':
       return [
+        createGafBootstrapTool(config),
         createNodeCreateTool(config),
         createNodeWorkStartTool(config, sessions),
         createNodeScopeTool(config),
