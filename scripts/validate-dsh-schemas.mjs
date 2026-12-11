@@ -35,6 +35,7 @@ function makeCtx() {
       guard() { return () => {} },
     },
     systemPrompt: { section() { return () => {} } },
+    on() { return () => {} },
   }
   return { ctx, tools }
 }

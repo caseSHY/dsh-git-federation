@@ -10,6 +10,7 @@
  */
 
 import { normalizeConfig } from './src/config.js'
+import { createTurnEndHook } from './src/hooks/turn-end.js'
 import { FactsClient } from './src/facts.js'
 import { createGuard } from './src/guard.js'
 import { rolePrompt } from './src/prompt.js'
@@ -53,7 +54,7 @@ function commonTools(config, facts) {
  * preset never registers a write tool, so hiding is not prompt-dependent.
  * @param {ReturnType<typeof normalizeConfig>} config
  */
-function roleTools(config) {
+function roleTools(config, sessions) {
   switch (config.role) {
     case 'A1':
       return [
@@ -70,7 +71,7 @@ function roleTools(config) {
     case 'M2':
       return [
         createNodeCreateTool(config),
-        createNodeWorkStartTool(config),
+        createNodeWorkStartTool(config, sessions),
         createNodeWorkCommitTool(config),
         createNodeIntegrateTool(config),
         createCcrSubmitTool(config),
@@ -93,6 +94,7 @@ function roleTools(config) {
 export function apply(ctx, config) {
   const cfg = normalizeConfig(config)
   const facts = new FactsClient(cfg)
+  const sessions = new Map()
 
   ctx.effect(() => ctx.systemPrompt.section({
     name: 'gaf.role',
@@ -100,10 +102,14 @@ export function apply(ctx, config) {
     text: rolePrompt(cfg),
   }), 'gaf.prompt.role')
 
-  const tools = [...commonTools(cfg, facts), ...roleTools(cfg)]
+  const tools = [...commonTools(cfg, facts), ...roleTools(cfg, sessions)]
   for (const definition of tools) {
     ctx.effect(() => ctx.tools.register(definition), `gaf.tool.${definition.name}`)
   }
 
   ctx.effect(() => ctx.tools.guard(createGuard()), 'gaf.guard')
+  ctx.effect(() => ctx.on('session/event', createTurnEndHook(cfg, sessions)), 'gaf.hook.turn-end')
+  ctx.effect(() => ctx.on('agent/disposed', payload => {
+    sessions.delete(String(payload.agent.id))
+  }), 'gaf.hook.agent-disposed')
 }

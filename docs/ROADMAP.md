@@ -21,7 +21,7 @@
 | E11 | worktree add/lock | done | `worktree.js`; integration test |
 | E12 | sparse-checkout scope | done | sparse patterns from `scope.sparse`; integration test |
 | E13 | merge-tree integration | done | `node.integrate`; pass + conflict tests |
-| E14 | tools/hooks/guard/restrict | partial | role-scoped tools; synchronous `ctx.tools.guard`; no `agent/created` hook yet |
+| E14 | tools/hooks/guard/restrict | partial | role-scoped tools; synchronous guard; `turn/end` auto-publish + `agent/disposed` cleanup; `agent/created` scope marker/restrict pending |
 | E15 | subagent cold start / commons | partial | `commons.publish/approve` with non-self approval; no subagent cold start |
 | E16 | G6 independent verification + quality | done (basic) | `node.verify` re-runs argv, checks tree hash + dirty tree, embeds `facts.check` in G6; no CIR/WC artifact yet |
 | E17 | CCR / recovery / UI | partial | `ccr.submit/approve` + new-generation; recovery and UI pending |
@@ -31,9 +31,10 @@
 
 ## Next increments
 
-1. **Hooks** — `agent/created` scope marker; `tools/pre-execute` CCR/ask path;
-   `session/event` `turn/end` auto-commit (replacing the explicit
-   `node.work.commit` stopgap).
+1. **Hook completion** — `agent/created` scope marker and per-role
+   `ctx.tools.restrict`; `tools/pre-execute` CCR/ask path.
+2. **Real GUI session** — select a GAF preset in a new session and run one
+   real model-driven task.
 3. **Release hardening** — bundle creation/checksum/rollback evidence; still
    never push by default.
 4. **Client UI** — read-only node/gate/CCR dashboard using DSH slots and theme

@@ -37,6 +37,9 @@ The role boundary is physical: the V4 preset does not register a write tool,
 the M2 preset does not register a release/approve tool, and A1 does not
 register implementation tools. A synchronous guard rejects direct
 `refs/dsh/**`, `.git/` and worktree access from the general-purpose tools.
+When a Session has started a node worktree, a `turn/end` hook publishes its
+changes automatically (clean turns are no-ops); the explicit
+`node.work.commit` remains available for a checkpoint.
 Hooks and the Client dashboard are tracked in [ROADMAP.md](ROADMAP.md); this
 page states only capabilities that have been implemented and tested.
 

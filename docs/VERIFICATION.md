@@ -15,7 +15,7 @@ Environment:
 node --test
 ```
 
-Result: **41 tests passed, 0 failed**. Coverage of the executable contract:
+Result: **45 tests passed, 0 failed**. Coverage of the executable contract:
 
 - config validation and role→preset mapping;
 - fake-factcli parsing, `--hook`, missing executable, slot cap;
@@ -30,7 +30,9 @@ Result: **41 tests passed, 0 failed**. Coverage of the executable contract:
 - release switch false, beta tag, trial refusal;
 - accepted-CCR new-generation: refuses without authorization, opens N+1,
   inherits the old work commit, keeps old spec/G6 refs readable, and records
-  `supersedes`.
+  `supersedes`;
+- `turn/end` hook: completed turn auto-publishes dirty worktree; clean turn,
+  blocked turn and `autoCommitOnTurnEnd: false` are no-ops.
 
 ## 2. DSH schema acceptance
 
@@ -118,10 +120,9 @@ the repo.
   plumbing, and the preset roster is active, but a human should still select
   `GAF Lead` in a new session and run one real task.
 - Client UI (node/gate/CCR dashboard) is not implemented.
-- New-generation/superseded flow after an accepted CCR is not implemented; the
-  decision currently authorizes generation N+1 without creating it.
-- Hooks (`agent/created` scope marker, `turn/end` auto-commit) are not
-  implemented; `node.work.commit` is the explicit stopgap.
+- `agent/created` scope marker and per-role `ctx.tools.restrict` are not
+  implemented; the `turn/end` auto-publish hook is implemented and tested but
+  only for Sessions that have called `node.work.start`.
 - Windows paths/worktrees are not tested in this environment.
 - Release bundle/push/rollback automation is not implemented; G7 is a local
   annotated tag only.

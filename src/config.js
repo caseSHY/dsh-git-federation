@@ -47,6 +47,7 @@ const DEFAULTS = Object.freeze({
   gitPath: 'git',
   timeoutMs: 120_000,
   maxFactsSlots: 100,
+  autoCommitOnTurnEnd: true,
 })
 
 /**
@@ -112,6 +113,11 @@ export function normalizeConfig(raw) {
     invalid('maxFactsSlots', 'must be an integer between 1 and 1000')
   }
 
+  const autoCommitOnTurnEnd = source.autoCommitOnTurnEnd ?? DEFAULTS.autoCommitOnTurnEnd
+  if (typeof autoCommitOnTurnEnd !== 'boolean') {
+    invalid('autoCommitOnTurnEnd', 'must be a boolean')
+  }
+
   return Object.freeze({
     ...DEFAULTS,
     ...source,
@@ -126,6 +132,7 @@ export function normalizeConfig(raw) {
     gitPath,
     timeoutMs,
     maxFactsSlots,
+    autoCommitOnTurnEnd,
   })
 }
 

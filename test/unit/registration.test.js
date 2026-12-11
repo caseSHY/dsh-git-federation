@@ -10,6 +10,7 @@ function makeCtx() {
   const tools = []
   const sections = []
   const guards = []
+  const listeners = []
   const disposers = []
   const ctx = {
     effect(callback) {
@@ -33,8 +34,12 @@ function makeCtx() {
         return () => {}
       },
     },
+    on(event, listener) {
+      listeners.push({ event, listener })
+      return () => {}
+    },
   }
-  return { ctx, tools, sections, guards, dispose: () => { for (const disposer of disposers.reverse()) disposer() } }
+  return { ctx, tools, sections, guards, listeners, dispose: () => { for (const disposer of disposers.reverse()) disposer() } }
 }
 
 function namesFor(role) {
@@ -45,6 +50,7 @@ function namesFor(role) {
     tools: mock.tools,
     sections: mock.sections,
     guards: mock.guards,
+    listeners: mock.listeners,
     dispose: mock.dispose,
   }
 }
@@ -56,6 +62,8 @@ test('A1 registers lead tools and no verifier/implementer tool', () => {
   ])
   assert.equal(registered.sections.length, 1)
   assert.equal(registered.guards.length, 1)
+  assert.equal(registered.listeners.some(item => item.event === 'session/event'), true)
+  assert.equal(registered.listeners.some(item => item.event === 'agent/disposed'), true)
   assert.match(registered.sections[0].text, /A1 lead architect/)
   registered.dispose()
 })

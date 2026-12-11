@@ -51,8 +51,9 @@ const OUTPUT_SCHEMA = objectSchema({
 
 /**
  * @param {ReturnType<typeof import('../config.js').normalizeConfig>} config
+ * @param {Map<string, { id: string; generation: number; worktree: string; root: string }>} [sessions]
  */
-export function createNodeWorkStartTool(config) {
+export function createNodeWorkStartTool(config, sessions) {
   return {
     name: 'node.work.start',
     description: DESCRIPTION,
@@ -79,6 +80,7 @@ export function createNodeWorkStartTool(config) {
       if (state.node.phase === 'working') {
         const worktreePath = resolveWorktreePath(root, config.worktreeRoot, id, state.node.generation)
         if (await findWorktree(git, root, worktreePath) !== null) {
+          bindSession(sessions, exec, { id, generation: state.node.generation, worktree: worktreePath, root })
           return {
             ok: true,
             id,
@@ -149,6 +151,7 @@ export function createNodeWorkStartTool(config) {
         }
         throw error
       }
+      bindSession(sessions, exec, { id, generation: state.node.generation, worktree: worktree.path, root })
       return {
         ok: true,
         id,
@@ -162,4 +165,18 @@ export function createNodeWorkStartTool(config) {
       }
     },
   }
+}
+
+/**
+ * Remember the Session → node/worktree binding used by the turn/end hook.
+ * @param {Map<string, any> | undefined} sessions
+ * @param {{ agent?: { id?: unknown } }} exec
+ * @param {{ id: string; generation: number; worktree: string; root: string }} binding
+ * @returns {void}
+ */
+function bindSession(sessions, exec, binding) {
+  if (sessions === undefined) return
+  const sessionId = String(exec.agent?.id ?? '')
+  if (sessionId === '') return
+  sessions.set(sessionId, binding)
 }

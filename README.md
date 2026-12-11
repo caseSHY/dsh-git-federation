@@ -97,7 +97,7 @@ go install github.com/caseSHY/factcli/cmd/facts@latest
 | `node.new-generation` | A1 | 凭已接受的 CCR 开启 N+1：新 spec/work ref、新 G1、`supersedes` 旧 ref |
 | `node.status` | 全部 | 读节点/列节点 |
 | `node.work.start` | M2 | 建锁定 worktree、sparse scope、写 G3 证据 |
-| `node.work.commit` | M2 | 在 worktree 内提交并 CAS 推进 work ref |
+| `node.work.commit` | M2 | 显式 checkpoint：提交 worktree 并 CAS 推进 work ref；正常收口由 `turn/end` 自动完成 |
 | `node.verify` | V4 | 独立 checkout、argv 重跑、tree/clean 校验、写 G6 |
 | `node.integrate` | A1 / M2 | `merge-tree --write-tree` 父组装，冲突不写状态 |
 | `node.release` | A1 | 读绑定的 `gaf.release.yaml`；`enabled:true` + `beta/production` 才打本地 tag、写 G7 |
@@ -114,8 +114,14 @@ A1/M2: node.integrate
 契约冲突：`ccr.submit` → 另一个 A1 Session `ccr.approve`（accepted）→
 `node.new-generation` 开 N+1；旧 generation 的 spec/work/evidence ref 只读保留。
 
-`node.work.commit` 是 hooks 落地前的显式收口；`turn/end` 自动提交落地后会成为
-唯一路径（见路线图）。`node.verify` 在候选树声明 `facts.json5`/`facts.json` 时会运行
+`node.work.commit` 仍可用于中途显式 checkpoint；正常收口由
+`session/event` 的 `turn/end` hook 自动完成：仅当该 Session 通过
+`node.work.start` 绑定过节点、turn 正常 `completed`、节点仍是同一 generation 的
+`working` 状态时，hook 才自动 stage/commit 并 CAS 推进 work ref。worktree 干净时
+是 no-op；hook 失败只写 Host stderr，不破坏已提交的 session append。可在预设 config
+用 `autoCommitOnTurnEnd: false` 关闭。
+
+`node.verify` 在候选树声明 `facts.json5`/`facts.json` 时会运行
 factcli（`factsPolicy: block|report|off`，默认 block），并把结果写入 G6 证据。
 
 ### `ccr.*` / `commons.*`
@@ -170,7 +176,9 @@ dsh-git-federation/
     model.js                节点/scope/coverage/canonical JSON
     state.js                state/spec/evidence commit
     worktree.js             worktree / sparse / cleanup
+    publish.js              worktree → work ref 发布（工具与 hook 共用）
     exec.js                 无 shell argv 执行
+    hooks/turn-end.js       Session→节点绑定、turn/end 自动发布
     tools/
       common.js             工具参数/路径校验
       gaf-common.js         repo 上下文、状态事务、证据
