@@ -8,11 +8,13 @@ import { commonsRef, writeCommonsCommit } from '../commons.js'
 import { assertNodeId, sha256Text } from '../model.js'
 import { fail } from '../errors.js'
 import {
+  arraySchema,
   booleanSchema,
   checkArgs,
   integerSchema,
   objectSchema,
   optionalString,
+  optionalStringArray,
   requireString,
   resolveInsideRepo,
   stringSchema,
@@ -29,6 +31,7 @@ const PARAMETERS = objectSchema({
   asset: stringSchema('Dotted asset id, e.g. money-kit.public.', { maxLength: 200 }),
   path: stringSchema('Repository-relative file to publish as the asset content.', { maxLength: 500 }),
   description: stringSchema('What the asset guarantees and who may consume it.', { maxLength: 20_000 }),
+  consumers: arraySchema(stringSchema('Consumer id'), 'Optional pinned consumer ids.'),
   generation: integerSchema('Optional explicit generation; defaults to the next one.', { minimum: 1 }),
 }, ['asset', 'path', 'description'])
 
@@ -59,9 +62,10 @@ export function createCommonsPublishTool(config) {
     timeoutMs: config.timeoutMs + 30_000,
     isConcurrencySafe: () => false,
     async execute(args, exec) {
-      const input = checkArgs(args, { required: ['asset', 'path', 'description'], optional: ['generation'] })
+      const input = checkArgs(args, { required: ['asset', 'path', 'description'], optional: ['generation', 'consumers'] })
       const asset = assertNodeId(requireString(input, 'asset', { max: 200 }))
       const description = requireString(input, 'description', { max: 20_000 })
+      const consumers = optionalStringArray(input, 'consumers', { maxItems: 200 })
       const session = String(exec.agent?.id ?? '')
       if (session === '') fail('INVALID_ARGUMENT', 'commons_publish requires an owning agent session')
       const { root, git } = await repoContext(config, exec)
@@ -87,6 +91,7 @@ export function createCommonsPublishTool(config) {
         generation,
         path: requireString(input, 'path', { max: 500 }),
         description,
+        consumers: [...new Set(consumers)],
         contentHash,
         status: 'pending',
         publishedBy: config.role,

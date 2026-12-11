@@ -21,13 +21,13 @@
 | E11 | worktree add/lock | done | `worktree.js`; integration test |
 | E12 | sparse-checkout scope | done | sparse patterns from `scope.sparse`; integration test |
 | E13 | merge-tree integration | done | `node_integrate`; pass + conflict tests |
-| E14 | tools/hooks/guard/restrict | partial | role-scoped tools; field-aware synchronous guard with structured denials + `gaf_status` counters; `turn/end` auto-publish + `agent/disposed` cleanup; `agent/created` scope marker/restrict pending |
+| E14 | tools/hooks/guard/restrict | done (basic) | role-scoped tools; field-aware guard; turn/end/disposed; agent/created scope+inject; post-execute; dynamic restrict via registration boundary |
 | E15 | subagent cold start / commons | done (basic) | `commons_*` + `node_dispatch` local cold start + validated scope marker; no scheduler queue/cancel |
-| E16 | G6 independent verification + quality | done (basic) | `node_verify` re-runs argv, checks tree hash + dirty tree, embeds `facts_check` in G6; no CIR/WC artifact yet |
-| E17 | CCR / recovery / UI | partial | `ccr_submit/approve` + new-generation + `node_recover` + read-only GAF settings tab; CCR inbox/recovery drill pending |
-| E18 | UI gate/CCR panels | partial | node/phase/gate-count + CCR inbox live in `settings.plugins.tab`; per-gate evidence links pending |
+| E16 | G6 independent verification + quality | done (basic) | `node_verify` replay/tree/dirty/facts + quality; CIR/WC via governance; commons consumers list |
+| E17 | CCR / recovery / UI | done (basic) | CCR/new-generation, `node_recover`, read-only panel + CCR inbox |
+| E18 | UI gate/CCR panels | done (basic) | node/phase/gate-count + gate refs + CCR inbox in `settings.plugins.tab`; read-only |
 | E19 | release G7/tag/bundle | partial | local annotated tag + G7 gated by bound `gaf.release.yaml`; no bundle/push/rollback automation |
-| E20 | demo/delivery | partial | `scripts/demo.mjs` + P0 acceptance report; install/uninstall regression, Windows/CI pending |
+| E20 | demo/delivery | done (basic) | demo + P0 + delivery/ADR/risk + CI matrix + uninstall regression; Windows CI first run pending |
 
 ## Next increments
 

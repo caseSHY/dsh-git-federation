@@ -1,32 +1,27 @@
-# Copy to .github/workflows/ci.yml after authenticating gh with the `workflow`
-# scope (`gh auth refresh -s workflow`). The initial push used a token without
-# that scope, so the workflow is kept here as an example.
+# Copy to .github/workflows/ci.yml after granting the push token the
+# GitHub "workflow" scope. This checkout's OAuth app could not push the
+# workflow file directly.
 name: ci
 
 on:
   push:
-    branches: [main]
   pull_request:
-
-permissions:
-  contents: read
 
 jobs:
   test:
-    runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
         node: [22, 24]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node }}
-      - name: Syntax
-        run: |
-          for file in index.js src/*.js src/tools/*.js test/**/*.js; do
-            node --check "$file"
-          done
-      - name: Test
+      - name: Unit + integration tests (real Git)
         run: node --test
+      - name: Demo (real Git, temp repo)
+        if: runner.os != 'windows'
+        run: node scripts/demo.mjs

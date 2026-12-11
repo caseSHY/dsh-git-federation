@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
 import { test } from 'node:test'
 import { apply } from '../../index.js'
 
@@ -127,6 +128,29 @@ test('the GAF guard denies direct ref and worktree access but allows GAF tools',
   assert.equal(guard({ name: 'write', arguments: { file_path: '.git/config', content: 'x' } }).info.code, 'SCOPE_DENIED')
 })
 
+
+test('plugin unload leaves refs/dsh state untouched', async () => {
+  const { makeRepo } = await import('../helpers/repo.js')
+  const { createNodeCreateTool } = await import('../../src/tools/node-create.js')
+  const { configFor } = await import('../helpers/repo.js')
+  const repo = await makeRepo()
+  try {
+    const exec = { signal: undefined, agent: { session: { header: { cwd: repo.root } } } }
+    await createNodeCreateTool(configFor('A1')).execute({
+      id: 'uninstall.node',
+      spec: '# uninstall\n\n## Public\n\n- x\n\n## Internal\n\n- y\n',
+      scope: { read: ['src'], write: ['src'] },
+    }, exec)
+    const before = execFileSync('git', ['-C', repo.root, 'for-each-ref', '--format=%(refname)', 'refs/dsh'], { encoding: 'utf8' }).trim()
+    const mock = makeCtx()
+    apply(mock.ctx, { role: 'A1' })
+    mock.dispose()
+    const after = execFileSync('git', ['-C', repo.root, 'for-each-ref', '--format=%(refname)', 'refs/dsh'], { encoding: 'utf8' }).trim()
+    assert.equal(after, before)
+  } finally {
+    await repo.dispose()
+  }
+})
 
 test('host mode registers only the read-only dashboard route', () => {
   const mock = makeCtx()

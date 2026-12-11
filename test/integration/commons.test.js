@@ -28,12 +28,14 @@ test('publish creates a pending commons ref', async () => {
     asset: 'money-kit.public',
     path: 'shared.js',
     description: 'Shared money helpers; public API only.',
+    consumers: ['orders', 'reports', 'orders'],
   }, m2Exec)
   assert.equal(result.ok, true)
   assert.equal(result.assetRef, 'refs/dsh/commons/money-kit.public/1')
   assert.equal(result.status, 'pending')
   const record = JSON.parse(git(repo.root, ['show', 'refs/dsh/commons/money-kit.public/1:asset.json']))
   assert.equal(record.publisherSession, 'commons-m2')
+  assert.deepEqual(record.consumers, ['orders', 'reports'])
   assert.equal(record.status, 'pending')
   assert.equal(git(repo.root, ['show', 'refs/dsh/commons/money-kit.public/1:content']), 'export const shared = true')
 })

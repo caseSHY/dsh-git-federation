@@ -31,7 +31,7 @@
 | Client 面板 | Settings → Plugins → **GAF** 只读节点面板 + CCR 收件箱；Host 路由 `GET /gaf/status?root=...` |
 | 兼容策略 | 无旧 preset / 旧 schema / 迁移窗口 |
 
-> 里程碑与每批完成定义见 [`docs/ROADMAP.md`](docs/ROADMAP.md)；当前 API 核实记录见 [`docs/API-VERIFICATION.md`](docs/API-VERIFICATION.md)。
+> 交付与风险见 [`docs/DELIVERY.md`](docs/DELIVERY.md)；里程碑与每批完成定义见 [`docs/ROADMAP.md`](docs/ROADMAP.md)；当前 API 核实记录见 [`docs/API-VERIFICATION.md`](docs/API-VERIFICATION.md)。
 
 ---
 
