@@ -28,7 +28,7 @@
 | 工具 | 18 个工具定义（按角色注册，共 31 个挂载）：`gaf_status`、`facts_check`、`node.*`（create/spec.freeze/decompose/governance/new-generation/status/work.start/work.commit/verify/integrate/release/recover）、`ccr.*`、`commons.*` |
 | 端到端验证 | 无真实 LLM 推理测试；已用本地 mock Messages API 跑通真实 DSH agent loop 的 `gaf_status`/`node_create` |
 | 发布 | G7 本地 tag + 可选本地 Git bundle/checksum + rollback plan 校验；不 push、不建 GitHub Release |
-| Client 面板 | Settings → Plugins → **GAF** 只读节点面板；Host 路由 `GET /gaf/status?root=...` |
+| Client 面板 | Settings → Plugins → **GAF** 只读节点面板 + CCR 收件箱；Host 路由 `GET /gaf/status?root=...` |
 | 兼容策略 | 无旧 preset / 旧 schema / 迁移窗口 |
 
 > 里程碑与每批完成定义见 [`docs/ROADMAP.md`](docs/ROADMAP.md)；当前 API 核实记录见 [`docs/API-VERIFICATION.md`](docs/API-VERIFICATION.md)。

@@ -30,6 +30,7 @@
   "scripts": {
     "check": "node --check index.js && node --test",
     "test": "node --test",
+    "demo": "node scripts/demo.mjs",
     "test:unit": "node --test test/unit",
     "test:integration": "node --test test/integration",
     "validate:schemas": "node scripts/validate-dsh-schemas.mjs"

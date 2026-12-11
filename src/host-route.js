@@ -15,6 +15,8 @@ import { GitStore } from './git.js'
 import { GafError } from './errors.js'
 
 const MAX_NODES = 200
+const MAX_CCRS = 100
+const MAX_CCR_ROWS = 50
 
 /**
  * @param {ReturnType<typeof import('./config.js').normalizeConfig>} config
@@ -114,6 +116,34 @@ export async function readStatus(config, rootValue) {
     }
   }
   nodes.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
+
+  const ccrRows = []
+  for (const entry of ccrRefs.slice(0, MAX_CCRS)) {
+    const ccr = await git.readJson(entry.oid, 'ccr.json').catch(() => null)
+    if (ccr === null || ccr.schema !== 'gaf.ccr/0.1') continue
+    const seq = Number(entry.ref.slice(entry.ref.lastIndexOf('/') + 1))
+    ccrRows.push({
+      node: ccr.node,
+      generation: ccr.generation,
+      seq,
+      type: ccr.type,
+      severity: ccr.severity,
+      status: ccr.status,
+      summary: ccr.summary,
+      proposedBy: ccr.proposedBy,
+      createdAt: ccr.createdAt,
+      decidedBy: ccr.decidedBy,
+      newGeneration: ccr.newGeneration,
+      ref: entry.ref,
+    })
+  }
+  ccrRows.sort((a, b) => {
+    const openA = a.status === 'open' ? 0 : 1
+    const openB = b.status === 'open' ? 0 : 1
+    if (openA !== openB) return openA - openB
+    return String(b.createdAt).localeCompare(String(a.createdAt))
+  })
+  const ccrs = ccrRows.slice(0, MAX_CCR_ROWS)
   return {
     ok: true,
     schema: 'gaf.dashboard/0.1',
@@ -126,11 +156,13 @@ export async function readStatus(config, rootValue) {
       works: workRefs.length,
       evidence: evidenceRefs.length,
       ccrs: ccrRefs.length,
+      ccrsOpen: ccrRows.filter(row => row.status === 'open').length,
       commons: commonsRefs.length,
     },
     truncated: nodeRefs.length > MAX_NODES,
     skipped,
     nodes,
+    ccrs,
   }
 }
 

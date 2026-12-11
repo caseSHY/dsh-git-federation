@@ -52,8 +52,9 @@ window.__ModuleLoader__.load({
       timeout: 'The status request timed out. The last snapshot is kept.',
       unexpected: 'The GAF status route is unavailable or returned a non-JSON response.',
       errorLabel: 'GAF status error',
-      counts: { nodes: 'nodes', specs: 'specs', work: 'work', evidence: 'evidence', ccr: 'ccr', commons: 'commons' },
+      counts: { nodes: 'nodes', specs: 'specs', work: 'work', evidence: 'evidence', ccr: 'ccr', ccrsOpen: 'open CCR', commons: 'commons' },
       table: { node: 'node', gen: 'gen', phase: 'phase', status: 'status', gates: 'gates', updated: 'updated', caption: 'GAF nodes' },
+      ccr: { title: 'CCR inbox', empty: 'No CCRs recorded.', open: 'open', decided: 'decided', by: 'by', severity: 'severity' },
       noNodes: 'No refs/dsh/nodes/* refs yet. Create a node with the GAF Lead or Node preset.',
       rootLine: 'root',
       generated: 'generated',
@@ -77,8 +78,9 @@ window.__ModuleLoader__.load({
       timeout: '状态请求超时，保留上次快照。',
       unexpected: 'GAF 状态路由不可用，或返回了非 JSON 响应。',
       errorLabel: 'GAF 状态错误',
-      counts: { nodes: '节点', specs: '规格', work: '工作', evidence: '证据', ccr: '变更请求', commons: '公地' },
+      counts: { nodes: '节点', specs: '规格', work: '工作', evidence: '证据', ccr: '变更请求', ccrsOpen: '待审 CCR', commons: '公地' },
       table: { node: '节点', gen: '代', phase: '阶段', status: '状态', gates: '门禁', updated: '更新', caption: 'GAF 节点' },
+      ccr: { title: 'CCR 收件箱', empty: '还没有 CCR。', open: '待审', decided: '已决', by: '提出', severity: '严重度' },
       noNodes: '还没有 refs/dsh/nodes/*。用 GAF Lead 或 GAF Node 预设创建节点。',
       rootLine: '根',
       generated: '生成于',
@@ -120,9 +122,10 @@ window.__ModuleLoader__.load({
         generatedAt: typeof body?.generatedAt === 'string' ? body.generatedAt : '',
         truncated: body?.truncated === true,
         nodes: Array.isArray(body?.nodes) ? body.nodes.filter(node => node !== null && typeof node === 'object' && typeof node.id === 'string') : [],
+        ccrs: Array.isArray(body?.ccrs) ? body.ccrs.filter(ccr => ccr !== null && typeof ccr === 'object' && typeof ccr.node === 'string') : [],
         counts: {
           nodes: number(counts.nodes), specs: number(counts.specs), works: number(counts.works),
-          evidence: number(counts.evidence), ccrs: number(counts.ccrs), commons: number(counts.commons),
+          evidence: number(counts.evidence), ccrs: number(counts.ccrs), ccrsOpen: number(counts.ccrsOpen), commons: number(counts.commons),
         },
       }
     }
@@ -272,6 +275,7 @@ window.__ModuleLoader__.load({
             h(Count, { label: t('counts.work'), value: counts.works }),
             h(Count, { label: t('counts.evidence'), value: counts.evidence }),
             h(Count, { label: t('counts.ccr'), value: counts.ccrs }),
+            h(Count, { label: t('counts.ccrsOpen'), value: counts.ccrsOpen }),
             h(Count, { label: t('counts.commons'), value: counts.commons }),
           ),
           h('div', { style: { color: TOKEN.muted, fontSize: 12 } },
@@ -296,14 +300,38 @@ window.__ModuleLoader__.load({
                       h('td', { style: cell() }, node.id),
                       h('td', { style: cell() }, String(node.generation)),
                       h('td', { style: cell() }, h(Phase, { phase: node.phase })),
-                      h('td', { style: cell() }, String(node_status ?? '—')),
+                      h('td', { style: cell() }, String(node.status ?? '—')),
                       h('td', { style: cell() }, Object.keys(node.gates ?? {}).join(', ') || '—'),
                       h('td', { style: { ...cell(), color: TOKEN.muted, whiteSpace: 'nowrap' } }, niceDate(node.updatedAt)),
                     ))),
                 ),
               ),
-        ),
-      )
+          h('section', { style: { display: 'grid', gap: 7, border: `1px solid ${TOKEN.border}`, borderRadius: RADIUS, padding: '10px 12px', background: TOKEN.bg } },
+            h('div', { style: { display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 8 } },
+              h('h3', { style: { margin: 0, fontSize: 13, fontWeight: 600 } }, t('ccr.title')),
+              h('span', { style: { color: TOKEN.muted, fontSize: 12 } }, `${counts.ccrsOpen} ${t('ccr.open')}`),
+            ),
+            data.ccrs.length === 0
+              ? h('div', { style: { color: TOKEN.muted, fontSize: 12 } }, t('ccr.empty'))
+              : h('div', { style: { display: 'grid', gap: 6 } },
+                  data.ccrs.map(ccr => h('div', {
+                    key: ccr.ref ?? `${ccr.node}/${ccr.seq}`,
+                    style: { display: 'grid', gap: 3, padding: '7px 9px', border: `1px solid ${TOKEN.border}`, borderRadius: RADIUS },
+                  },
+                    h('div', { style: { display: 'flex', gap: 7, flexWrap: 'wrap', alignItems: 'baseline' } },
+                      h('b', { style: { fontWeight: 600 } }, `${ccr.node}@${ccr.generation}`),
+                      h('span', { style: { color: ccr.status === 'open' ? TOKEN.warn : TOKEN.muted, fontSize: 11 } }, ccr.status === 'open' ? t('ccr.open') : t('ccr.decided')),
+                      h('span', { style: { color: TOKEN.muted, fontSize: 11 } }, `${ccr.type} · ${ccr.severity}`),
+                      ccr.newGeneration !== null && ccr.newGeneration !== undefined
+                        ? h('span', { style: { color: TOKEN.brand, fontSize: 11 } }, `→ gen ${ccr.newGeneration}`)
+                        : null,
+                    ),
+                    h('div', { style: { color: TOKEN.muted, fontSize: 12, lineHeight: 1.45 } }, String(ccr.summary ?? '')),
+                    h('div', { style: { color: TOKEN.muted, fontSize: 11 } }, `${t('ccr.by')} ${ccr.proposedBy ?? '—'} · ${niceDate(ccr.createdAt)}`),
+                  ))),
+                ),
+          ),
+        )
     }
 
     function cell() {

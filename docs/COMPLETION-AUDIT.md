@@ -23,9 +23,9 @@
 | E15 subagent/commons | partial | commons 完成；子 Agent 冷启动/scope marker/Scheduler 未完成 |
 | E16 G6/EO/CG | partial | G6/facts/quality；EQ 重跑、公地消费者清单未完成 |
 | E17 CCR/recovery/UI | partial | CCR、new-generation、`node_recover`、只读面板；CCR inbox/完整恢复演练未完成 |
-| E18 UI gate/CCR | partial | 面板节点/gate 计数；gate 明细/CCR inbox 未完成 |
+| E18 UI gate/CCR | partial | 面板节点/gate 计数 + CCR 收件箱；逐 gate 证据链接未完成 |
 | E19 G7/release/install | done (local) | tag/bundle/checksum/rollback plan；不 push、不 GitHub Release |
-| E20 demo/delivery | partial | 测试/文档/截图；演示脚本、P0 报告、安装卸载回归未完成 |
+| E20 demo/delivery | partial | `scripts/demo.mjs` 已可重复跑通 G4→G7；P0 报告、安装/卸载回归未完成 |
 
 ## P0 验收
 
