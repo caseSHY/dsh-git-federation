@@ -38,6 +38,7 @@ export const ROLES = Object.freeze({
 })
 
 const DEFAULTS = Object.freeze({
+  mode: 'preset',
   role: 'A1',
   root: null,
   worktreeRoot: '.dsh/worktrees',
@@ -70,6 +71,10 @@ export function normalizeConfig(raw) {
     invalid('config', 'must be an object')
   }
   const source = raw ?? {}
+  const mode = source.mode ?? DEFAULTS.mode
+  if (mode !== 'preset' && mode !== 'host') {
+    invalid('mode', 'must be preset or host')
+  }
   const role = source.role ?? DEFAULTS.role
   if (typeof role !== 'string' || !Object.hasOwn(ROLES, role)) {
     invalid('role', `must be one of ${Object.keys(ROLES).join(', ')}`)
@@ -121,6 +126,7 @@ export function normalizeConfig(raw) {
   return Object.freeze({
     ...DEFAULTS,
     ...source,
+    mode,
     role,
     roleName: ROLES[role].name,
     rolePreset: ROLES[role].preset,

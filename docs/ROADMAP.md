@@ -24,8 +24,8 @@
 | E14 | tools/hooks/guard/restrict | partial | role-scoped tools; synchronous guard; `turn/end` auto-publish + `agent/disposed` cleanup; `agent/created` scope marker/restrict pending |
 | E15 | subagent cold start / commons | partial | `commons.publish/approve` with non-self approval; no subagent cold start |
 | E16 | G6 independent verification + quality | done (basic) | `node.verify` re-runs argv, checks tree hash + dirty tree, embeds `facts.check` in G6; no CIR/WC artifact yet |
-| E17 | CCR / recovery / UI | partial | `ccr.submit/approve` + new-generation; recovery and UI pending |
-| E18 | UI gate/CCR panels | not started | — |
+| E17 | CCR / recovery / UI | partial | `ccr.submit/approve` + new-generation + read-only GAF settings tab; recovery/CCR inbox pending |
+| E18 | UI gate/CCR panels | partial | node/phase/gate-count dashboard live in `settings.plugins.tab`; per-gate evidence links and CCR inbox pending |
 | E19 | release G7/tag/bundle | partial | local annotated tag + G7 gated by bound `gaf.release.yaml`; no bundle/push/rollback automation |
 | E20 | demo/delivery | not started | — |
 
@@ -37,8 +37,8 @@
    real model-driven task.
 3. **Release hardening** — bundle creation/checksum/rollback evidence; still
    never push by default.
-4. **Client UI** — read-only node/gate/CCR dashboard using DSH slots and theme
-   tokens.
+4. **UI completion** — per-gate evidence links and a CCR inbox in the GAF tab;
+   visual review in the connected page.
 5. **Verification hardening** — G4 coverage/CIR/WC checks; replay/archive
    tests; real factcli G6 fixture in CI.
 6. **Cross-platform** — Windows path/worktree tests; CI matrix.

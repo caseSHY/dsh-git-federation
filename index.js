@@ -11,6 +11,7 @@
 
 import { normalizeConfig } from './src/config.js'
 import { createTurnEndHook } from './src/hooks/turn-end.js'
+import { createStatusRoute } from './src/host-route.js'
 import { FactsClient } from './src/facts.js'
 import { createGuard } from './src/guard.js'
 import { rolePrompt } from './src/prompt.js'
@@ -93,6 +94,21 @@ function roleTools(config, sessions) {
  */
 export function apply(ctx, config) {
   const cfg = normalizeConfig(config)
+
+  // The Host row exists only to own the read-only dashboard route. It must
+  // never register tools, prompts or hooks: the three preset rows do that.
+  if (cfg.mode === 'host') {
+    const webServer = ctx.get('webServer')
+    if (webServer !== undefined) {
+      ctx.effect(() => webServer.register({
+        kind: 'exact',
+        path: '/gaf/status',
+        handler: createStatusRoute(cfg),
+      }), 'gaf.route.status')
+    }
+    return
+  }
+
   const facts = new FactsClient(cfg)
   const sessions = new Map()
 

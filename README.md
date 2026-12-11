@@ -27,6 +27,7 @@
 | 预设 | 3 个（lead / node / verifier） |
 | 工具 | 15 个工具定义（按角色注册，共 25 个挂载）：`gaf.status`、`facts.check`、`node.*`（create/spec.freeze/new-generation/status/work.start/work.commit/verify/integrate/release）、`ccr.*`、`commons.*` |
 | 端到端验证 | 无真实 LLM 推理测试；已用本地 mock Messages API 跑通真实 DSH agent loop 的 `gaf.status`/`node.create` |
+| Client 面板 | Settings → Plugins → **GAF** 只读节点面板；Host 路由 `GET /gaf/status?root=...` |
 | 兼容策略 | 无旧 preset / 旧 schema / 迁移窗口 |
 
 > 里程碑与每批完成定义见 [`docs/ROADMAP.md`](docs/ROADMAP.md)；当前 API 核实记录见 [`docs/API-VERIFICATION.md`](docs/API-VERIFICATION.md)。
@@ -50,6 +51,10 @@ target: /absolute/path/to/dsh-git-federation
 
 安装后在**新空白会话**的预设列表中选择 `GAF Lead` / `GAF Node` / `GAF Verifier`。
 插件不修改 profile 的 `package.json`/`cordis.patch.yml`；卸载不删除 `refs/dsh/**` 与证据。
+
+Dashboard：刷新页面后打开 **Settings → Plugins → GAF**，粘贴仓库绝对路径并点 **Refresh**。
+它只调用只读 Host 路由 `GET /gaf/status?root=<absolute repo>`，显示节点/generation/phase/gate 计数，
+不提供写操作。
 
 ### factcli（可选但推荐）
 
@@ -133,6 +138,13 @@ factcli（`factsPolicy: block|report|off`，默认 block），并把结果写入
 | `commons.publish` | A1 / M2 | 把仓库内共享资产写成 pending 公地 ref |
 | `commons.approve` | A1 | 批准/拒绝；**非自审**；同一 ref 历史前进，内容不变 |
 
+### Client 面板
+
+`client.js` 在 `settings.plugins.tab` 注册一个 root-scoped、只读的 **GAF** 页签；Host 行
+`gaf-host` 注册唯一一条 `GET /gaf/status` 路由（三个预设行不注册路由，避免重复）。
+面板输入仓库绝对路径后读取 `refs/dsh/**` 摘要：节点、generation、phase、status、gates、
+spec/work/evidence/ccr/commons 计数。无 DOM/iframe 注入，不调用写接口。
+
 ### 权限护栏
 
 预设级 `ctx.tools.guard` 是同步硬拒绝：非 GAF 工具的参数里出现
@@ -165,7 +177,8 @@ factcli（`factsPolicy: block|report|off`，默认 block），并把结果写入
 dsh-git-federation/
   package.json              dsh.bundle.patch -> cordis.patch.yml
   cordis.patch.yml          3 个预设声明 + GAF 插件挂载
-  index.js                  apply(): 角色提示词 + 工具注册
+  index.js                  apply(): Host 路由 / 角色提示词 + 工具注册
+  client.js                 Settings → Plugins → GAF 只读面板
   src/
     config.js               预设配置规范化
     facts.js                factcli 适配器（check/describe/hook）
@@ -178,6 +191,7 @@ dsh-git-federation/
     worktree.js             worktree / sparse / cleanup
     publish.js              worktree → work ref 发布（工具与 hook 共用）
     exec.js                 无 shell argv 执行
+    host-route.js           只读 /gaf/status 路由与快照
     hooks/turn-end.js       Session→节点绑定、turn/end 自动发布
     tools/
       common.js             工具参数/路径校验

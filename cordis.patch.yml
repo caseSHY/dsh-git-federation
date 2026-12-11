@@ -10,6 +10,14 @@
 # facts` resolves the factcli binary from PATH.
 
 - insert:
+    # One Host row owns the read-only dashboard route. Preset rows below own
+    # tools/prompts/hooks only; they never register HTTP routes.
+    - id: gaf-host
+      name: '@local/dsh-git-federation'
+      config:
+        mode: host
+        root: null
+        factsPath: facts
     - id: preset-git-federation-lead
       name: '@deepseek-ai/dsh-agent-preset'
       config:

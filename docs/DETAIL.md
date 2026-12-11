@@ -43,6 +43,13 @@ changes automatically (clean turns are no-ops); the explicit
 Hooks and the Client dashboard are tracked in [ROADMAP.md](ROADMAP.md); this
 page states only capabilities that have been implemented and tested.
 
+## Dashboard
+
+After installing and refreshing the page, open **Settings → Plugins → GAF**.
+Paste an absolute repository path and press **Refresh**. The tab calls the
+host-only `GET /gaf/status?root=...` route and renders a read-only table of
+nodes, generations, phases, gates and ref counts. It offers no write action.
+
 ## Usage
 
 Select a `GAF Lead`, `GAF Node`, or `GAF Verifier` preset in a new session. Ask

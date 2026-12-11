@@ -15,13 +15,14 @@ Environment:
 node --test
 ```
 
-Result: **45 tests passed, 0 failed**. Coverage of the executable contract:
+Result: **50 tests passed, 0 failed**. Coverage of the executable contract:
 
 - config validation and role→preset mapping;
 - fake-factcli parsing, `--hook`, missing executable, slot cap;
 - `facts.check` happy path, path traversal rejection, unknown arguments,
   missing factcli degradation;
 - role-scoped tool registration (A1/M2/V4), guard denial;
+- host-mode route registration and `/gaf/status` read-only snapshot/rejection paths;
 - full node flow: `node.create` (parent/child), `node.work.start` (locked
   sparse worktree + G3), `node.work.commit` (CAS), `node.verify`
   (pass/block + G6), `node.integrate` (pass + conflict);
@@ -114,17 +115,31 @@ execution → result rendering → next step) with the plugin, **not** the quali
 of a real model's reasoning. The mock server and test profile are not part of
 the repo.
 
-## 7. Not yet verified / known limits
+## 7. Client dashboard
+
+The client half registered a `settings.plugins.tab` occupant:
+
+```json
+{"registrant":"WC","id":"gaf","order":55,"priority":0,"active":true}
+```
+
+The Host row `gaf-host` is active and owns exactly one exact route,
+`GET /gaf/status?root=<absolute repo>`. It is unit-tested (200 snapshot, 400
+missing/relative root, 405 wrong method) and performs no writes. Visual
+rendering of the tab has **not** been reviewed in a connected page; only the
+live slot registration and bundle syntax were verified.
+
+## 8. Not yet verified / known limits
 
 - No real-LLM reasoning test in a GAF preset; the mock run above proves the
   plumbing, and the preset roster is active, but a human should still select
   `GAF Lead` in a new session and run one real task.
-- Client UI (node/gate/CCR dashboard) is not implemented.
 - `agent/created` scope marker and per-role `ctx.tools.restrict` are not
   implemented. The `turn/end` auto-publish handler is unit-tested and the
   listener is registered in the live preset (diagnostic showed `broken=None`),
   but no real session has yet produced a `turn/end` after a worktree mutation;
   a human should confirm that path in a real GAF session.
+- Visual review of the GAF settings tab is pending.
 - Windows paths/worktrees are not tested in this environment.
 - Release bundle/push/rollback automation is not implemented; G7 is a local
   annotated tag only.

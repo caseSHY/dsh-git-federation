@@ -11,12 +11,22 @@ function makeCtx() {
   const sections = []
   const guards = []
   const listeners = []
+  const routes = []
   const disposers = []
   const ctx = {
     effect(callback) {
       const disposer = callback()
       if (typeof disposer === 'function') disposers.push(disposer)
       return disposer
+    },
+    get(name) {
+      if (name !== 'webServer') return undefined
+      return {
+        register(route) {
+          routes.push(route)
+          return () => {}
+        },
+      }
     },
     tools: {
       register(definition) {
@@ -39,7 +49,7 @@ function makeCtx() {
       return () => {}
     },
   }
-  return { ctx, tools, sections, guards, listeners, dispose: () => { for (const disposer of disposers.reverse()) disposer() } }
+  return { ctx, tools, sections, guards, listeners, routes, dispose: () => { for (const disposer of disposers.reverse()) disposer() } }
 }
 
 function namesFor(role) {
@@ -112,4 +122,16 @@ test('the GAF guard denies direct ref and worktree access but allows GAF tools',
   assert.equal(guard({ name: 'bash', arguments: { command: 'git status' } }), undefined)
   assert.equal(guard({ name: 'bash', arguments: { command: 'git push --force origin main' } }).info.code, 'SCOPE_DENIED')
   assert.equal(guard({ name: 'write', arguments: { path: '.git/config', content: 'x' } }).info.code, 'SCOPE_DENIED')
+})
+
+
+test('host mode registers only the read-only dashboard route', () => {
+  const mock = makeCtx()
+  apply(mock.ctx, { mode: 'host', root: '/tmp' })
+  assert.equal(mock.tools.length, 0)
+  assert.equal(mock.sections.length, 0)
+  assert.equal(mock.listeners.length, 0)
+  assert.deepEqual(mock.routes.map(route => route.path), ['/gaf/status'])
+  assert.equal(mock.routes[0].kind, 'exact')
+  mock.dispose()
 })
