@@ -15,7 +15,7 @@ Environment:
 node --test
 ```
 
-Result: **40 tests passed, 0 failed**. Coverage of the executable contract:
+Result: **41 tests passed, 0 failed**. Coverage of the executable contract:
 
 - config validation and role→preset mapping;
 - fake-factcli parsing, `--hook`, missing executable, slot cap;
@@ -27,15 +27,18 @@ Result: **40 tests passed, 0 failed**. Coverage of the executable contract:
   (pass/block + G6), `node.integrate` (pass + conflict);
 - CCR submit/accept/reject, one-open-CCR rule, non-self approval;
 - commons publish/approve, non-self approval, duplicate generation;
-- release switch false, beta tag, trial refusal.
+- release switch false, beta tag, trial refusal;
+- accepted-CCR new-generation: refuses without authorization, opens N+1,
+  inherits the old work commit, keeps old spec/G6 refs readable, and records
+  `supersedes`.
 
 ## 2. DSH schema acceptance
 
 The installed `@deepseek-ai/dsh-tools` `assertSupportedJsonSchema` accepted all
-**24 role-scoped tool registrations** (14 unique definitions) — parameters and
+**25 role-scoped tool registrations** (15 unique definitions) — parameters and
 output — across the three roles.
 `validateJsonSchemaValue` accepted the live results from create/start/commit/
-verify/integrate/status/ccr/release/commons flows. This catches the DSH
+verify/integrate/status/ccr/release/commons/new-generation flows. This catches the DSH
 schema-subset pitfalls that a plain JSON-Schema linter misses (e.g. `maxLength`
 is unsupported).
 
@@ -76,12 +79,44 @@ The tool is read-only; no managed file was changed.
 - Node state machine + evidence: `cd5b921`
 - `main` tracks `origin/main`.
 
-## 6. Not yet verified / known limits
+## 6. Live DSH agent-loop call (mock model)
 
-- **No live model-driven tool call in a GAF preset** has been recorded yet;
-  activation and tool schemas are verified, but a full GUI/headless session
-  that calls `node.create`/`node.verify` end-to-end is still a manual/new-session
-  check. This is the main remaining verification gap.
+A disposable headless profile (`gaf-e2e`, removed afterwards) mounted this
+bundle globally with role A1 and pointed the DeepSeek Messages provider at a
+local mock server. The mock returned one `tool_use` block for `node.create`
+(first request) and a final text (second request). The real DSH agent loop
+executed the tool:
+
+```jsonl
+{"type":"tool_call","callId":"toolu_mock_create","tool":"node.create","input":{"id":"e2e.node","spec":"# e2e node...","scope":{"read":["src"],"write":["src"]}}}
+{"type":"tool_result","callId":"toolu_mock_create","status":"completed","result":"Created e2e.node@1 (specified); spec sha256:936e..."}
+{"type":"final","reason":{"kind":"completed"},"text":"GAF node.create executed successfully."}
+```
+
+The call created the actual refs in a disposable repository:
+
+```text
+refs/dsh/config/1
+refs/dsh/evidence/e2e.node/1/G1
+refs/dsh/nodes/e2e.node
+refs/dsh/specs/e2e.node/1
+refs/dsh/work/e2e.node/1
+```
+
+`node.json` was readable with `phase: specified`, `gates.G1`, `specHash`,
+`workRef`, and `configRef`. A separate run called `gaf.status` and rendered
+`GAF 0.1.1-alpha.0 · A1 · git-federation-lead · root /private/tmp`.
+
+This verifies the DSH tool pipeline (registration → model schema → tool call
+execution → result rendering → next step) with the plugin, **not** the quality
+of a real model's reasoning. The mock server and test profile are not part of
+the repo.
+
+## 7. Not yet verified / known limits
+
+- No real-LLM reasoning test in a GAF preset; the mock run above proves the
+  plumbing, and the preset roster is active, but a human should still select
+  `GAF Lead` in a new session and run one real task.
 - Client UI (node/gate/CCR dashboard) is not implemented.
 - New-generation/superseded flow after an accepted CCR is not implemented; the
   decision currently authorizes generation N+1 without creating it.

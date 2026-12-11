@@ -16,7 +16,7 @@
 | E6 | GitStore + read-only tools | done | `gaf.status`, `node.status`; unit + integration tests |
 | E7 | state tree node/scope/evidence-index | done | `state.js`; integration test reads all three files back |
 | E8 | `update-ref --stdin` CAS transaction | done | every create/work/verify/integrate uses one transaction; conflict test |
-| E9 | 4-phase state machine | partial | `specified → working → verified → released` and `blocked` wired; `superseded`/new-generation flow pending |
+| E9 | 4-phase state machine | done (basic) | `specified → working → verified → released`; accepted CCR + `node.new-generation` opens N+1 with old refs read-only |
 | E10 | spec/scope/coverage + specHash | done (basic) | `node.create` freezes spec; `node.spec.freeze` rejects mutation; coverage validated |
 | E11 | worktree add/lock | done | `worktree.js`; integration test |
 | E12 | sparse-checkout scope | done | sparse patterns from `scope.sparse`; integration test |
@@ -24,16 +24,14 @@
 | E14 | tools/hooks/guard/restrict | partial | role-scoped tools; synchronous `ctx.tools.guard`; no `agent/created` hook yet |
 | E15 | subagent cold start / commons | partial | `commons.publish/approve` with non-self approval; no subagent cold start |
 | E16 | G6 independent verification + quality | done (basic) | `node.verify` re-runs argv, checks tree hash + dirty tree, embeds `facts.check` in G6; no CIR/WC artifact yet |
-| E17 | CCR / recovery / UI | partial | `ccr.submit/approve` with non-self approval; recovery and UI pending |
+| E17 | CCR / recovery / UI | partial | `ccr.submit/approve` + new-generation; recovery and UI pending |
 | E18 | UI gate/CCR panels | not started | — |
 | E19 | release G7/tag/bundle | partial | local annotated tag + G7 gated by bound `gaf.release.yaml`; no bundle/push/rollback automation |
 | E20 | demo/delivery | not started | — |
 
 ## Next increments
 
-1. **New-generation flow** — after an accepted CCR, create a new
-   spec/work generation and supersede the old one without mutating history.
-2. **Hooks** — `agent/created` scope marker; `tools/pre-execute` CCR/ask path;
+1. **Hooks** — `agent/created` scope marker; `tools/pre-execute` CCR/ask path;
    `session/event` `turn/end` auto-commit (replacing the explicit
    `node.work.commit` stopgap).
 3. **Release hardening** — bundle creation/checksum/rollback evidence; still

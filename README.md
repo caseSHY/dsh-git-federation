@@ -25,7 +25,8 @@
 | Git 最低版本 | `2.40`（本机实测 `2.56.1`） |
 | factcli | 可选，`0.0.11.a` 实测 |
 | 预设 | 3 个（lead / node / verifier） |
-| 工具 | 14 个工具定义（按角色注册，共 24 个挂载）：`gaf.status`、`facts.check`、`node.*`（create/spec.freeze/status/work.start/work.commit/verify/integrate/release）、`ccr.*`、`commons.*` |
+| 工具 | 15 个工具定义（按角色注册，共 25 个挂载）：`gaf.status`、`facts.check`、`node.*`（create/spec.freeze/new-generation/status/work.start/work.commit/verify/integrate/release）、`ccr.*`、`commons.*` |
+| 端到端验证 | 无真实 LLM 推理测试；已用本地 mock Messages API 跑通真实 DSH agent loop 的 `gaf.status`/`node.create` |
 | 兼容策略 | 无旧 preset / 旧 schema / 迁移窗口 |
 
 > 里程碑与每批完成定义见 [`docs/ROADMAP.md`](docs/ROADMAP.md)；当前 API 核实记录见 [`docs/API-VERIFICATION.md`](docs/API-VERIFICATION.md)。
@@ -93,6 +94,7 @@ go install github.com/caseSHY/factcli/cmd/facts@latest
 |---|---|---|
 | `node.create` | A1 / M2 | 冻结 spec、建 work base、写 G1 证据，一个 ref 事务 |
 | `node.spec.freeze` | A1 | 校验 specHash；generation 内契约不可改 |
+| `node.new-generation` | A1 | 凭已接受的 CCR 开启 N+1：新 spec/work ref、新 G1、`supersedes` 旧 ref |
 | `node.status` | 全部 | 读节点/列节点 |
 | `node.work.start` | M2 | 建锁定 worktree、sparse scope、写 G3 证据 |
 | `node.work.commit` | M2 | 在 worktree 内提交并 CAS 推进 work ref |
@@ -108,6 +110,9 @@ M2: node.work.start → (实现) → node.work.commit
 V4: node.verify
 A1/M2: node.integrate
 ```
+
+契约冲突：`ccr.submit` → 另一个 A1 Session `ccr.approve`（accepted）→
+`node.new-generation` 开 N+1；旧 generation 的 spec/work/evidence ref 只读保留。
 
 `node.work.commit` 是 hooks 落地前的显式收口；`turn/end` 自动提交落地后会成为
 唯一路径（见路线图）。`node.verify` 在候选树声明 `facts.json5`/`facts.json` 时会运行

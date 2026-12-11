@@ -22,8 +22,9 @@ This alpha currently registers:
 - `gaf.status` — read-only composition diagnostic;
 - `facts.check` — read-only factcli consistency check, the fact-consistency
   evidence input;
-- `node.create`, `node.spec.freeze`, `node.status`, `node.work.start`,
-  `node.work.commit`, `node.verify`, `node.integrate`, `node.release` — the
+- `node.create`, `node.spec.freeze`, `node.new-generation`, `node.status`,
+  `node.work.start`, `node.work.commit`, `node.verify`, `node.integrate`,
+  `node.release` — the
   Git-ref node state machine: spec freeze, isolated worktree, work ref CAS,
   independent G6 verification with factcli evidence, `merge-tree` parent
   assembly, and a release-switch-gated G7 local tag;
@@ -65,8 +66,10 @@ Lead:   (if enabled) Run node.release with 0.1.<patch>-alpha.0.
 ```
 
 Contract conflicts use `ccr.submit` (implementer) and `ccr.approve` (a different
-A1 Session); shared assets use `commons.publish` and `commons.approve` (again a
-different Session).
+A1 Session). An accepted decision authorizes generation N+1; `node.new-generation`
+creates the new spec/work refs, G1 evidence and `supersedes`, leaving every old
+generation ref readable. Shared assets use `commons.publish` and
+`commons.approve` (again a different Session).
 
 `refs/dsh/nodes/<id>` is the state; the worktree is the only place to write
 implementation files; a failed G6 keeps block evidence and does not advance the

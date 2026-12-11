@@ -20,6 +20,7 @@ import { createCcrSubmitTool } from './src/tools/ccr-submit.js'
 import { createFactsCheckTool } from './src/tools/facts-check.js'
 import { createNodeCreateTool } from './src/tools/node-create.js'
 import { createNodeIntegrateTool } from './src/tools/node-integrate.js'
+import { createNodeNewGenerationTool } from './src/tools/node-new-generation.js'
 import { createNodeReleaseTool } from './src/tools/node-release.js'
 import { createNodeSpecFreezeTool } from './src/tools/node-spec-freeze.js'
 import { createNodeStatusTool } from './src/tools/node-status.js'
@@ -58,6 +59,7 @@ function roleTools(config) {
       return [
         createNodeCreateTool(config),
         createNodeSpecFreezeTool(config),
+        createNodeNewGenerationTool(config),
         createNodeIntegrateTool(config),
         createNodeReleaseTool(config),
         createCcrSubmitTool(config),

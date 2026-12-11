@@ -93,7 +93,7 @@ export function createNodeSpecFreezeTool(config) {
         fail('SPEC_MISMATCH', 'contract differs from the frozen spec; contracts are immutable within a generation', {
           expected: state.node.specHash,
           actual: specHash,
-          next: 'submit a CCR for a new generation',
+          next: 'submit a CCR; after approval use node.new-generation',
         })
       }
       return {

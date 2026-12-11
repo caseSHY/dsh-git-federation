@@ -52,7 +52,7 @@ function namesFor(role) {
 test('A1 registers lead tools and no verifier/implementer tool', () => {
   const registered = namesFor('A1')
   assert.deepEqual(registered.names, [
-    'ccr.approve', 'ccr.submit', 'commons.approve', 'commons.publish', 'facts.check', 'gaf.status', 'node.create', 'node.integrate', 'node.release', 'node.spec.freeze', 'node.status',
+    'ccr.approve', 'ccr.submit', 'commons.approve', 'commons.publish', 'facts.check', 'gaf.status', 'node.create', 'node.integrate', 'node.new-generation', 'node.release', 'node.spec.freeze', 'node.status',
   ])
   assert.equal(registered.sections.length, 1)
   assert.equal(registered.guards.length, 1)
