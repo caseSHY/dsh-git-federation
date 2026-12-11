@@ -30,7 +30,7 @@ export function rolePrompt(config) {
     '',
     '## Facts',
     '',
-    'Fact consistency is part of evidence. `facts.check` runs factcli `check --json`',
+    'Fact consistency is part of evidence. `facts_check` runs factcli `check --json`',
     'against the session repository (or a node worktree) and reports `ok`, `drift`, or',
     '`blocked` slots. `drift` means the agreed fact is not byte-identical in every',
     'managed file; `blocked` means factcli cannot safely decide and a human must look.',
@@ -62,7 +62,7 @@ export function rolePrompt(config) {
         '',
         '- Work only in the node worktree/scope. The parent\'s public contract is your input.',
         '- Implement against the frozen `specRef`; if it is wrong or incomplete, submit a CCR.',
-        '- Start work with `node.work.start`; finish with a work ref and evidence.',
+        '- Start work with `node_work_start`; finish with a work ref and evidence.',
         '- Do not write specs, parent state, commons, or another node\'s files.',
       )
       break
@@ -72,7 +72,7 @@ export function rolePrompt(config) {
         '## Your role: V4 independent verifier',
         '',
         '- Read the candidate tree and re-run the advertised replay command yourself; do not trust the implementer\'s log.',
-        '- `node.verify` records the evidence commit and advances the node only when the tree hash and checks match.',
+        '- `node_verify` records the evidence commit and advances the node only when the tree hash and checks match.',
         '- Never edit the candidate. A failed verification is a blocked result, not a reason to patch the implementation.',
         '- The quality record must include `replayCommand`, `independentRerun`, readability, duplication, and naming.',
       )

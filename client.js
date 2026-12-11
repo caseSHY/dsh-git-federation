@@ -296,7 +296,7 @@ window.__ModuleLoader__.load({
                       h('td', { style: cell() }, node.id),
                       h('td', { style: cell() }, String(node.generation)),
                       h('td', { style: cell() }, h(Phase, { phase: node.phase })),
-                      h('td', { style: cell() }, String(node.status ?? '—')),
+                      h('td', { style: cell() }, String(node_status ?? '—')),
                       h('td', { style: cell() }, Object.keys(node.gates ?? {}).join(', ') || '—'),
                       h('td', { style: { ...cell(), color: TOKEN.muted, whiteSpace: 'nowrap' } }, niceDate(node.updatedAt)),
                     ))),

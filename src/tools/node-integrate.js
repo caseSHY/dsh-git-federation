@@ -1,5 +1,5 @@
 /**
- * `node.integrate` — parent assembly through `merge-tree` without a worktree.
+ * `node_integrate` — parent assembly through `merge-tree` without a worktree.
  *
  * @module @local/dsh-git-federation/src/tools/node-integrate
  */
@@ -48,7 +48,7 @@ const OUTPUT_SCHEMA = objectSchema({
  */
 export function createNodeIntegrateTool(config) {
   return {
-    name: 'node.integrate',
+    name: 'node_integrate',
     description: DESCRIPTION,
     parameters: PARAMETERS,
     output: {
@@ -64,7 +64,7 @@ export function createNodeIntegrateTool(config) {
     isConcurrencySafe: () => false,
     async execute(args, exec) {
       if (config.role !== 'A1' && config.role !== 'M2') {
-        fail('SCOPE_DENIED', 'node.integrate requires A1 or M2')
+        fail('SCOPE_DENIED', 'node_integrate requires A1 or M2')
       }
       const input = checkArgs(args, { required: ['parent', 'child'] })
       const parentId = assertNodeId(requireString(input, 'parent', { max: 200 }))

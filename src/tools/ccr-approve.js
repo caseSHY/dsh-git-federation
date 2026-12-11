@@ -1,5 +1,5 @@
 /**
- * `ccr.approve` — decide an open CCR; non-self-approval is enforced.
+ * `ccr_approve` — decide an open CCR; non-self-approval is enforced.
  * @module @local/dsh-git-federation/src/tools/ccr-approve
  */
 
@@ -43,7 +43,7 @@ const OUTPUT_SCHEMA = objectSchema({
  */
 export function createCcrApproveTool(config) {
   return {
-    name: 'ccr.approve',
+    name: 'ccr_approve',
     description: DESCRIPTION,
     parameters: PARAMETERS,
     output: {
@@ -62,7 +62,7 @@ export function createCcrApproveTool(config) {
       if (decision !== 'accepted' && decision !== 'rejected') fail('INVALID_ARGUMENT', 'decision must be accepted or rejected')
       const note = optionalString(input, 'note', { max: 20_000 }) ?? ''
       const approver = String(exec.agent?.id ?? '')
-      if (approver === '') fail('INVALID_ARGUMENT', 'ccr.approve requires an owning agent session')
+      if (approver === '') fail('INVALID_ARGUMENT', 'ccr_approve requires an owning agent session')
       const { git } = await repoContext(config, exec)
       const state = await loadNode(git, nodeId, config.refsNamespace)
       if (state.node.ccr !== ref) {

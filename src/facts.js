@@ -5,7 +5,7 @@
  * execute it; factcli proves that the agreed facts are byte-identical in every
  * managed file. This module never mutates GAF node state and never rewrites a
  * facts file: `check` is read-only, and `sync` is intentionally not exposed by
- * the default `facts.check` tool.
+ * the default `facts_check` tool.
  *
  * Protocol: https://github.com/caseSHY/factcli — `check --json`, exit 0/1/2;
  * `--hook` prints one decision line only when the tree is not consistent.

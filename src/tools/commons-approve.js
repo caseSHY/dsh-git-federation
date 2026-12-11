@@ -1,5 +1,5 @@
 /**
- * `commons.approve` — approve or reject a pending commons asset (non-self).
+ * `commons_approve` — approve or reject a pending commons asset (non-self).
  * @module @local/dsh-git-federation/src/tools/commons-approve
  */
 
@@ -44,7 +44,7 @@ const OUTPUT_SCHEMA = objectSchema({
  */
 export function createCommonsApproveTool(config) {
   return {
-    name: 'commons.approve',
+    name: 'commons_approve',
     description: DESCRIPTION,
     parameters: PARAMETERS,
     output: {
@@ -56,7 +56,7 @@ export function createCommonsApproveTool(config) {
     timeoutMs: config.timeoutMs + 30_000,
     isConcurrencySafe: () => false,
     async execute(args, exec) {
-      if (config.role !== 'A1') fail('SCOPE_DENIED', 'commons.approve requires the A1 lead preset')
+      if (config.role !== 'A1') fail('SCOPE_DENIED', 'commons_approve requires the A1 lead preset')
       const input = checkArgs(args, { required: ['asset', 'generation', 'decision'], optional: ['note'] })
       const asset = assertNodeId(requireString(input, 'asset', { max: 200 }))
       const generation = Number(input.generation)
@@ -64,7 +64,7 @@ export function createCommonsApproveTool(config) {
       const decision = requireString(input, 'decision', { max: 20 })
       if (decision !== 'approved' && decision !== 'rejected') fail('INVALID_ARGUMENT', 'decision must be approved or rejected')
       const approver = String(exec.agent?.id ?? '')
-      if (approver === '') fail('INVALID_ARGUMENT', 'commons.approve requires an owning agent session')
+      if (approver === '') fail('INVALID_ARGUMENT', 'commons_approve requires an owning agent session')
       const { git } = await repoContext(config, exec)
       const ref = commonsRef(asset, generation, config.refsNamespace)
       const { asset: record, oid } = await readCommons(git, ref)

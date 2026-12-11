@@ -1,5 +1,5 @@
 /**
- * `ccr.submit` — record a contract conflict/gap as an immutable CCR ref.
+ * `ccr_submit` — record a contract conflict/gap as an immutable CCR ref.
  * @module @local/dsh-git-federation/src/tools/ccr-submit
  */
 
@@ -23,7 +23,7 @@ import { commitNodeStateAndRefs, loadNode, repoContext } from './gaf-common.js'
 const DESCRIPTION = [
   'Submit a CCR when the frozen contract is wrong, incomplete, or conflicts with implementation reality.',
   'Writes an immutable CCR commit under refs/dsh/ccr/<node>/<seq> and records it as the node current open CCR. It does not change the spec.',
-  'Only one open CCR per node; an accepted/rejected decision is made with ccr.approve.',
+  'Only one open CCR per node; an accepted/rejected decision is made with ccr_approve.',
 ].join(' ')
 
 const PARAMETERS = objectSchema({
@@ -52,7 +52,7 @@ const OUTPUT_SCHEMA = objectSchema({
  */
 export function createCcrSubmitTool(config) {
   return {
-    name: 'ccr.submit',
+    name: 'ccr_submit',
     description: DESCRIPTION,
     parameters: PARAMETERS,
     output: {
@@ -86,7 +86,7 @@ export function createCcrSubmitTool(config) {
         return match ? Math.max(max, Number(match[1])) : max
       }, 0) + 1
       const session = String(exec.agent?.id ?? '')
-      if (session === '') fail('INVALID_ARGUMENT', 'ccr.submit requires an owning agent session')
+      if (session === '') fail('INVALID_ARGUMENT', 'ccr_submit requires an owning agent session')
       const ccr = makeOpenCcr(
         requireString(input, 'type', { max: 40 }),
         requireString(input, 'severity', { max: 20 }),

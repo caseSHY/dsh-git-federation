@@ -9,7 +9,7 @@
 
 - **3 个预设模式 Agent**：`git-federation-lead`（A1）、`git-federation-node`（M2）、`git-federation-verifier`（V4）；
 - **Host 侧 Git 状态机**：`refs/dsh/**` 原子 CAS 事务、`commit-tree`/`update-ref --stdin`、worktree/sparse、`merge-tree`；
-- **模型侧工具**：`node.*` / `facts.check` / `ccr.*`（按角色限制）；
+- **模型侧工具**：`node.*` / `facts_check` / `ccr.*`（按角色限制）；
 - **factcli 集成**：把事实一致性作为 GAF 证据的一部分（只读 `facts check`）。
 
 本仓库只包含插件，不修改 DSH 核心；状态只写入 `refs/dsh/**`，不维护第二事实源。
@@ -25,8 +25,8 @@
 | Git 最低版本 | `2.40`（本机实测 `2.56.1`） |
 | factcli | 可选，`0.0.11.a` 实测 |
 | 预设 | 3 个（lead / node / verifier） |
-| 工具 | 15 个工具定义（按角色注册，共 25 个挂载）：`gaf.status`、`facts.check`、`node.*`（create/spec.freeze/new-generation/status/work.start/work.commit/verify/integrate/release）、`ccr.*`、`commons.*` |
-| 端到端验证 | 无真实 LLM 推理测试；已用本地 mock Messages API 跑通真实 DSH agent loop 的 `gaf.status`/`node.create` |
+| 工具 | 15 个工具定义（按角色注册，共 25 个挂载）：`gaf_status`、`facts_check`、`node.*`（create/spec.freeze/new-generation/status/work.start/work.commit/verify/integrate/release）、`ccr.*`、`commons.*` |
+| 端到端验证 | 无真实 LLM 推理测试；已用本地 mock Messages API 跑通真实 DSH agent loop 的 `gaf_status`/`node_create` |
 | 发布 | G7 本地 tag + 可选本地 Git bundle/checksum + rollback plan 校验；不 push、不建 GitHub Release |
 | Client 面板 | Settings → Plugins → **GAF** 只读节点面板；Host 路由 `GET /gaf/status?root=...` |
 | 兼容策略 | 无旧 preset / 旧 schema / 迁移窗口 |
@@ -59,14 +59,14 @@ Dashboard：刷新页面后打开 **Settings → Plugins → GAF**，粘贴仓�
 
 ### factcli（可选但推荐）
 
-`facts.check` 默认从 `PATH` 解析 `facts`。安装方式：
+`facts_check` 默认从 `PATH` 解析 `facts`。安装方式：
 
 ```sh
 go install github.com/caseSHY/factcli/cmd/facts@latest
 # 或在预设 config 中把 factsPath 指到绝对路径
 ```
 
-`facts.check` 只执行 `facts check`（只读），不会执行 `facts sync`、不会改目标文件。
+`facts_check` 只执行 `facts check`（只读），不会执行 `facts sync`、不会改目标文件。
 没有 factcli 时工具返回 `state: "unavailable"`，不会阻塞其他 GAF 工具。
 
 ---
@@ -87,7 +87,7 @@ go install github.com/caseSHY/factcli/cmd/facts@latest
 
 ## 当前工具
 
-### `gaf.status`
+### `gaf_status`
 
 只读诊断：版本、角色、预设、仓库根、`refs` 命名空间、`factsPath`/`gitPath`、平台。
 用于新会话确认插件加载正确。
@@ -98,50 +98,71 @@ go install github.com/caseSHY/factcli/cmd/facts@latest
 
 | 工具 | 角色 | 作用 |
 |---|---|---|
-| `node.create` | A1 / M2 | 冻结 spec、建 work base、写 G1 证据，一个 ref 事务 |
-| `node.spec.freeze` | A1 | 校验 specHash；generation 内契约不可改 |
-| `node.new-generation` | A1 | 凭已接受的 CCR 开启 N+1：新 spec/work ref、新 G1、`supersedes` 旧 ref |
-| `node.status` | 全部 | 读节点/列节点 |
-| `node.work.start` | M2 | 建锁定 worktree、sparse scope、写 G3 证据 |
-| `node.work.commit` | M2 | 显式 checkpoint：提交 worktree 并 CAS 推进 work ref；正常收口由 `turn/end` 自动完成 |
-| `node.verify` | V4 | 独立 checkout、argv 重跑、tree/clean 校验、写 G6 |
-| `node.integrate` | A1 / M2 | `merge-tree --write-tree` 父组装，冲突不写状态 |
-| `node.release` | A1 | 读绑定的 `gaf.release.yaml`；`enabled:true` + `beta/production` 才打本地 tag、可选本地 bundle/checksum、写 G7；不做 push/GitHub Release |
+| `node_create` | A1 / M2 | 冻结 spec、建 work base、写 G1 证据，一个 ref 事务 |
+| `node_spec_freeze` | A1 | 校验 specHash；generation 内契约不可改 |
+| `node_new_generation` | A1 | 凭已接受的 CCR 开启 N+1：新 spec/work ref、新 G1、`supersedes` 旧 ref |
+| `node_status` | 全部 | 读节点/列节点 |
+| `node_work_start` | M2 | 建锁定 worktree、sparse scope、写 G3 证据 |
+| `node_work_commit` | M2 | 显式 checkpoint：提交 worktree 并 CAS 推进 work ref；正常收口由 `turn/end` 自动完成 |
+| `node_verify` | V4 | 独立 checkout、argv 重跑、tree/clean 校验、写 G6 |
+| `node_integrate` | A1 / M2 | `merge-tree --write-tree` 父组装，冲突不写状态 |
+| `node_release` | A1 | 读绑定的 `gaf.release.yaml`；`enabled:true` + `beta/production` 才打本地 tag、可选本地 bundle/checksum、写 G7；不做 push/GitHub Release |
 
-`node.release` 遵循绑定配置：`tagPattern` 决定 tag 名；`bundle.enabled` 时生成
+`node_release` 遵循绑定配置：`tagPattern` 决定 tag 名；`bundle.enabled` 时生成
 `.dsh/releases/<version>.bundle` 与 SHA-256；`rollback.required` 时要求
 `rollback.plan` 文件存在；`github.release: true` 被拒绝，因为这个路径只做本地发布。
+
+### 工具命名
+
+DeepSeek API 对模型侧工具名要求 `^[a-zA-Z0-9_-]+$`。架构文档里的 `node.create`
+是逻辑名，运行时工具名用下划线：
+
+| 设计文档 | 运行时 |
+|---|---|
+| `node.create` | `node_create` |
+| `node.spec.freeze` | `node_spec_freeze` |
+| `node.work.start` | `node_work_start` |
+| `node.work.commit` | `node_work_commit` |
+| `node.verify` | `node_verify` |
+| `node.integrate` | `node_integrate` |
+| `node.release` | `node_release` |
+| `ccr.submit` / `ccr.approve` | `ccr_submit` / `ccr_approve` |
+| `commons.publish` / `commons.approve` | `commons_publish` / `commons_approve` |
+| `facts.check` | `facts_check` |
+| `gaf.status` | `gaf_status` |
+
+这不是兼容层：只有一套运行时名字；文档里的点号只作为架构逻辑名。
 
 一个最短闭环：
 
 ```text
-A1: node.create → node.spec.freeze
-M2: node.work.start → (实现) → node.work.commit
-V4: node.verify
-A1/M2: node.integrate
+A1: node_create → node_spec_freeze
+M2: node_work_start → (实现) → node_work_commit
+V4: node_verify
+A1/M2: node_integrate
 ```
 
-契约冲突：`ccr.submit` → 另一个 A1 Session `ccr.approve`（accepted）→
-`node.new-generation` 开 N+1；旧 generation 的 spec/work/evidence ref 只读保留。
+契约冲突：`ccr_submit` → 另一个 A1 Session `ccr_approve`（accepted）→
+`node_new_generation` 开 N+1；旧 generation 的 spec/work/evidence ref 只读保留。
 
-`node.work.commit` 仍可用于中途显式 checkpoint；正常收口由
+`node_work_commit` 仍可用于中途显式 checkpoint；正常收口由
 `session/event` 的 `turn/end` hook 自动完成：仅当该 Session 通过
-`node.work.start` 绑定过节点、turn 正常 `completed`、节点仍是同一 generation 的
+`node_work_start` 绑定过节点、turn 正常 `completed`、节点仍是同一 generation 的
 `working` 状态时，hook 才自动 stage/commit 并 CAS 推进 work ref。worktree 干净时
 是 no-op；hook 失败只写 Host stderr，不破坏已提交的 session append。可在预设 config
 用 `autoCommitOnTurnEnd: false` 关闭。
 
-`node.verify` 在候选树声明 `facts.json5`/`facts.json` 时会运行
+`node_verify` 在候选树声明 `facts.json5`/`facts.json` 时会运行
 factcli（`factsPolicy: block|report|off`，默认 block），并把结果写入 G6 证据。
 
 ### `ccr.*` / `commons.*`
 
 | 工具 | 角色 | 作用 |
 |---|---|---|
-| `ccr.submit` | A1 / M2 | 写 `refs/dsh/ccr/<node>/<seq>`，登记为节点未决 CCR |
-| `ccr.approve` | A1 | 接受/拒绝；**非自审**；接受只授权新 generation，不改写当前 spec |
-| `commons.publish` | A1 / M2 | 把仓库内共享资产写成 pending 公地 ref |
-| `commons.approve` | A1 | 批准/拒绝；**非自审**；同一 ref 历史前进，内容不变 |
+| `ccr_submit` | A1 / M2 | 写 `refs/dsh/ccr/<node>/<seq>`，登记为节点未决 CCR |
+| `ccr_approve` | A1 | 接受/拒绝；**非自审**；接受只授权新 generation，不改写当前 spec |
+| `commons_publish` | A1 / M2 | 把仓库内共享资产写成 pending 公地 ref |
+| `commons_approve` | A1 | 批准/拒绝；**非自审**；同一 ref 历史前进，内容不变 |
 
 ### Client 面板
 
@@ -158,7 +179,7 @@ spec/work/evidence/ccr/commons 计数。无 DOM/iframe 注入，不调用写接�
 `update-ref`/`commit-tree`/`mktree`、`--force`、`--no-verify` 时直接拒绝。
 这使“状态只经 GAF 工具写”不只靠提示词。
 
-### `facts.check`
+### `facts_check`
 
 只读事实一致性检查（factcli 集成）：
 
@@ -202,15 +223,15 @@ dsh-git-federation/
     tools/
       common.js             工具参数/路径校验
       gaf-common.js         repo 上下文、状态事务、证据
-      status.js             gaf.status
-      facts-check.js        facts.check
-      node-create.js        node.create
-      node-spec-freeze.js   node.spec.freeze
-      node-status.js        node.status
-      node-work-start.js    node.work.start
-      node-work-commit.js   node.work.commit
-      node-verify.js        node.verify
-      node-integrate.js     node.integrate
+      status.js             gaf_status
+      facts-check.js        facts_check
+      node-create.js        node_create
+      node-spec-freeze.js   node_spec_freeze
+      node-status.js        node_status
+      node-work-start.js    node_work_start
+      node-work-commit.js   node_work_commit
+      node-verify.js        node_verify
+      node-integrate.js     node_integrate
   skills/                   GAF 技能（node-spec / git-evidence / facts-gate）
   docs/                     DETAIL / API-VERIFICATION / ROADMAP
   locale/                   en / zh
@@ -242,8 +263,8 @@ ELECTRON_RUN_AS_NODE=1 "$DSH_NODE_EXECUTABLE" scripts/validate-dsh-schemas.mjs
 | 意图先于实现 | 预设提示词要求 WISH → REQ → spec，先冻结再实现 |
 | 契约先于代码 | `specRef + specHash` 绑定；无 spec 不进入 working |
 | 边界先于协作 | 每节点 worktree + scope；V4 只读候选 |
-| 公地共治 | `commons.publish/approve`（C2/A1，非自审） |
-| 证据先于信任 | G6 独立重跑；`facts.check` 是证据输入 |
+| 公地共治 | `commons_publish/approve`（C2/A1，非自审） |
+| 证据先于信任 | G6 独立重跑；`facts_check` 是证据输入 |
 | 可逆先于效率 | `release.enabled` 默认 false；旧 generation 只读 |
 | 无兼容 | 只支持当前 DSH bundle 体系与 Git 2.40+ |
 

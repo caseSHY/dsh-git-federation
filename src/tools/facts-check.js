@@ -1,5 +1,5 @@
 /**
- * `facts.check` — the factcli tool GAF consumes as consistency evidence.
+ * `facts_check` — the factcli tool GAF consumes as consistency evidence.
  *
  * The tool is read-only: it runs `facts check` and returns the structured
  * decision. It never runs `facts sync` or rewrites a facts file, so it can be
@@ -74,13 +74,13 @@ const OUTPUT_SCHEMA = objectSchema({
 const EMPTY_SUMMARY = { ok: 0, drift: 0, blocked: 0 }
 
 /**
- * Register the `facts.check` definition.
+ * Register the `facts_check` definition.
  * @param {ReturnType<typeof import('../config.js').normalizeConfig>} config
  * @param {import('../facts.js').FactsClient} facts
  */
 export function createFactsCheckTool(config, facts) {
   return {
-    name: 'facts.check',
+    name: 'facts_check',
     description: DESCRIPTION,
     parameters: PARAMETERS,
     output: {
@@ -88,10 +88,10 @@ export function createFactsCheckTool(config, facts) {
       render(_args, value) {
         const summary = value.summary
         const counts = `${summary.ok} ok, ${summary.drift} drift, ${summary.blocked} blocked`
-        if (value.state === 'consistent') return textContent(`facts.check: consistent (${counts}).`)
-        if (value.state === 'drift') return textContent(`facts.check: drift (${counts}). ${value.hint ?? ''}`.trim())
-        if (value.state === 'blocked') return textContent(`facts.check: blocked (${counts}). ${value.hint ?? ''}`.trim())
-        return textContent(`facts.check: ${value.state}. ${value.hint ?? value.error?.message ?? ''}`.trim())
+        if (value.state === 'consistent') return textContent(`facts_check: consistent (${counts}).`)
+        if (value.state === 'drift') return textContent(`facts_check: drift (${counts}). ${value.hint ?? ''}`.trim())
+        if (value.state === 'blocked') return textContent(`facts_check: blocked (${counts}). ${value.hint ?? ''}`.trim())
+        return textContent(`facts_check: ${value.state}. ${value.hint ?? value.error?.message ?? ''}`.trim())
       },
     },
     timeoutMs: config.timeoutMs + 10_000,

@@ -1,5 +1,5 @@
 /**
- * `node.status` — read-only node state and ref listing.
+ * `node_status` — read-only node state and ref listing.
  * @module @local/dsh-git-federation/src/tools/node-status
  */
 
@@ -44,7 +44,7 @@ const OUTPUT_SCHEMA = objectSchema({
  */
 export function createNodeStatusTool(config) {
   return {
-    name: 'node.status',
+    name: 'node_status',
     description: DESCRIPTION,
     parameters: PARAMETERS,
     output: {

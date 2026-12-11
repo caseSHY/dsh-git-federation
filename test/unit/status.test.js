@@ -13,7 +13,7 @@ after(async () => { await rm(root, { recursive: true, force: true }) })
 test('status reports the role and resolved repository root', async () => {
   const tool = createStatusTool(normalizeConfig({ role: 'V4' }))
   const result = await tool.execute({}, { agent: { session: { header: { cwd: root } } } })
-  assert.equal(result.schema, 'gaf.status/0.1')
+  assert.equal(result.schema, 'gaf_status/0.1')
   assert.equal(result.role, 'V4')
   assert.equal(result.preset, 'git-federation-verifier')
   assert.equal(result.root, await realpath(root))

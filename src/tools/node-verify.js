@@ -1,5 +1,5 @@
 /**
- * `node.verify` — V4 independent verification and G6 evidence.
+ * `node_verify` — V4 independent verification and G6 evidence.
  *
  * The verifier gets a fresh checkout of the candidate work ref, runs the
  * advertised replay command without a shell, compares the resulting tree hash,
@@ -94,7 +94,7 @@ const OUTPUT_SCHEMA = objectSchema({
  */
 export function createNodeVerifyTool(config) {
   return {
-    name: 'node.verify',
+    name: 'node_verify',
     description: DESCRIPTION,
     parameters: PARAMETERS,
     output: {
@@ -108,7 +108,7 @@ export function createNodeVerifyTool(config) {
     isConcurrencySafe: () => false,
     async execute(args, exec) {
       if (config.role !== 'V4') {
-        fail('SCOPE_DENIED', 'node.verify requires the V4 verifier preset')
+        fail('SCOPE_DENIED', 'node_verify requires the V4 verifier preset')
       }
       const input = checkArgs(args, {
         required: ['id', 'command', 'quality'],

@@ -1,5 +1,5 @@
 /**
- * `node.work.start` — enter working, create the isolation boundary, write G3.
+ * `node_work_start` — enter working, create the isolation boundary, write G3.
  *
  * @module @local/dsh-git-federation/src/tools/node-work-start
  */
@@ -55,7 +55,7 @@ const OUTPUT_SCHEMA = objectSchema({
  */
 export function createNodeWorkStartTool(config, sessions) {
   return {
-    name: 'node.work.start',
+    name: 'node_work_start',
     description: DESCRIPTION,
     parameters: PARAMETERS,
     output: {

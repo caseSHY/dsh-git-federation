@@ -1,6 +1,6 @@
 ---
 name: facts-gate
-description: Use when a GAF task touches duplicated facts (versions, API bases, brand colors) or needs fact-consistency evidence — running facts.check, reading ok/drift/blocked slots, and deciding what is evidence versus what needs a human-owned write.
+description: Use when a GAF task touches duplicated facts (versions, API bases, brand colors) or needs fact-consistency evidence — running facts_check, reading ok/drift/blocked slots, and deciding what is evidence versus what needs a human-owned write.
 ---
 
 # GAF facts gate
@@ -19,7 +19,7 @@ factcli is the deterministic checker; GAF is the process. The rule is:
 - A `blocked` slot means factcli cannot safely decide (missing/ambiguous/
   tampered/protected/encoding/too-large). Stop and report; never guess a value.
 
-## Tool: `facts.check`
+## Tool: `facts_check`
 
 ```jsonc
 {
@@ -44,11 +44,11 @@ The result shape:
 }
 ```
 
-`facts.check` is read-only. It never runs `facts sync` and never edits a file.
+`facts_check` is read-only. It never runs `facts sync` and never edits a file.
 
 ## Workflow
 
-1. Run `facts.check` on the files/area you changed.
+1. Run `facts_check` on the files/area you changed.
 2. `consistent` → record the result as evidence and continue.
 3. `drift` → report the exact `slots[].from → to`. Fixing it is a write owned
    by the repo owner; do not silently rewrite a managed target.

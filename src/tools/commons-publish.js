@@ -1,5 +1,5 @@
 /**
- * `commons.publish` — publish a shared asset as a pending commons ref.
+ * `commons_publish` — publish a shared asset as a pending commons ref.
  * @module @local/dsh-git-federation/src/tools/commons-publish
  */
 
@@ -22,7 +22,7 @@ import { repoContext } from './gaf-common.js'
 
 const DESCRIPTION = [
   'Publish a shared commons asset (code, schema, config or doc) as a pending ref under refs/dsh/commons/<asset>/<generation>.',
-  'The file must stay inside the repository and be at most 1 MiB. Publishing is not approval: a different Session must run commons.approve before consumers may rely on it.',
+  'The file must stay inside the repository and be at most 1 MiB. Publishing is not approval: a different Session must run commons_approve before consumers may rely on it.',
 ].join(' ')
 
 const PARAMETERS = objectSchema({
@@ -47,7 +47,7 @@ const OUTPUT_SCHEMA = objectSchema({
  */
 export function createCommonsPublishTool(config) {
   return {
-    name: 'commons.publish',
+    name: 'commons_publish',
     description: DESCRIPTION,
     parameters: PARAMETERS,
     output: {
@@ -63,7 +63,7 @@ export function createCommonsPublishTool(config) {
       const asset = assertNodeId(requireString(input, 'asset', { max: 200 }))
       const description = requireString(input, 'description', { max: 20_000 })
       const session = String(exec.agent?.id ?? '')
-      if (session === '') fail('INVALID_ARGUMENT', 'commons.publish requires an owning agent session')
+      if (session === '') fail('INVALID_ARGUMENT', 'commons_publish requires an owning agent session')
       const { root, git } = await repoContext(config, exec)
       const filePath = await resolveInsideRepo(root, requireString(input, 'path', { max: 500 }), 'path')
       const content = await fs.readFile(filePath, 'utf8').catch(() => {

@@ -51,7 +51,7 @@ export function parseReleasePolicy(raw, exists = true) {
 
 /**
  * Read the release switch from a repository working tree (bootstrap helper).
- * `node.release` itself reads the bound config snapshot instead.
+ * `node_release` itself reads the bound config snapshot instead.
  * @param {string} root
  * @returns {Promise<ReturnType<typeof parseReleasePolicy>>}
  */

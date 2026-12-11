@@ -1,7 +1,7 @@
 /**
- * `node.spec.freeze` — verify and protect an already-frozen contract.
+ * `node_spec_freeze` — verify and protect an already-frozen contract.
  *
- * `node.create` freezes the first spec atomically. This tool re-derives the
+ * `node_create` freezes the first spec atomically. This tool re-derives the
  * spec hash and refuses to mutate a live generation: a changed contract needs a
  * new generation (CCR), never an in-place edit.
  *
@@ -57,7 +57,7 @@ const OUTPUT_SCHEMA = objectSchema({
  */
 export function createNodeSpecFreezeTool(config) {
   return {
-    name: 'node.spec.freeze',
+    name: 'node_spec_freeze',
     description: DESCRIPTION,
     parameters: PARAMETERS,
     output: {
@@ -93,7 +93,7 @@ export function createNodeSpecFreezeTool(config) {
         fail('SPEC_MISMATCH', 'contract differs from the frozen spec; contracts are immutable within a generation', {
           expected: state.node.specHash,
           actual: specHash,
-          next: 'submit a CCR; after approval use node.new-generation',
+          next: 'submit a CCR; after approval use node_new_generation',
         })
       }
       return {

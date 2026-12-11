@@ -10,7 +10,7 @@
  * @module @local/dsh-git-federation/src/guard
  */
 
-const ALLOWED_PREFIXES = ['node.', 'facts.', 'gaf.']
+const ALLOWED_PREFIXES = ['node_', 'facts_', 'gaf_', 'ccr_', 'commons_']
 
 /** Patterns that indicate a direct state-boundary write. */
 const DENY_PATTERNS = [

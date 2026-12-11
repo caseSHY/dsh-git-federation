@@ -11,6 +11,6 @@ arbitrary-command execution, or sandbox escape.
 Scope notes:
 
 - Agent-facing commands are direct argv arrays, never a shell.
-- `facts.check` is read-only and never runs `facts sync`.
+- `facts_check` is read-only and never runs `facts sync`.
 - The release path is local-only and gated by `gaf.release.yaml`.
 - Uninstalling the bundle must not delete `refs/dsh/**` or evidence.

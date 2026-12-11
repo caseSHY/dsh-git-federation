@@ -68,7 +68,7 @@ async function verify(id, argv = ['node', '-e', 'process.exit(0)']) {
   return createNodeVerifyTool(v4).execute({ id, command: argv, quality: QUALITY }, exec)
 }
 
-test('node.create writes spec/work/node refs and G1 evidence; a child updates the parent', async () => {
+test('node_create writes spec/work/node refs and G1 evidence; a child updates the parent', async () => {
   const parent = await create('demo')
   assert.equal(parent.ok, true)
   assert.equal(parent.phase, 'specified')
@@ -86,7 +86,7 @@ test('node.create writes spec/work/node refs and G1 evidence; a child updates th
   assert.equal(status.nodes.some(node => node.id === 'demo.child'), true)
 })
 
-test('node.work.start creates a locked sparse worktree and G3 evidence', async () => {
+test('node_work_start creates a locked sparse worktree and G3 evidence', async () => {
   const started = await start('demo')
   assert.equal(started.ok, true)
   assert.equal(started.phase, 'working')
@@ -99,14 +99,14 @@ test('node.work.start creates a locked sparse worktree and G3 evidence', async (
   assert.match(worktreeList, /locked node demo generation 1/)
 })
 
-test('node.work.commit advances the work ref by CAS', async () => {
+test('node_work_commit advances the work ref by CAS', async () => {
   const published = await publish('demo', 'src/index.js', 'export const value = 2\n')
   assert.equal(published.ok, true)
   assert.equal(git(repo.root, ['rev-parse', 'refs/dsh/work/demo/1']), published.commit)
   assert.equal(git(repo.root, ['show', 'refs/dsh/work/demo/1:src/index.js']), 'export const value = 2')
 })
 
-test('node.verify passes, writes G6 and removes the verifier checkout', async () => {
+test('node_verify passes, writes G6 and removes the verifier checkout', async () => {
   const verified = await verify('demo')
   assert.equal(verified.ok, true)
   assert.equal(verified.phase, 'verified')
@@ -121,7 +121,7 @@ test('node.verify passes, writes G6 and removes the verifier checkout', async ()
   assert.equal(evidence.quality.independentRerun, true)
 })
 
-test('node.verify keeps block evidence and does not advance on failure', async () => {
+test('node_verify keeps block evidence and does not advance on failure', async () => {
   const child = await create('demo.bad', 'demo')
   await start('demo.bad')
   await publish('demo.bad', 'src/other.js', 'export const other = 2\n')
@@ -143,7 +143,7 @@ test('node.verify keeps block evidence and does not advance on failure', async (
   assert.equal(evidence.result.code, 'COMMAND_FAILED')
 })
 
-test('node.integrate merges a verified child into the parent work ref', async () => {
+test('node_integrate merges a verified child into the parent work ref', async () => {
   // The demo node itself is verified; create a clean sibling tree for the
   // integration path instead of mutating an already-verified node.
   const parent = await create('shop')
@@ -166,7 +166,7 @@ test('node.integrate merges a verified child into the parent work ref', async ()
   assert.equal(parentState.workTreeHash, integrated.workTreeHash)
 })
 
-test('node.integrate reports a conflict without writing state', async () => {
+test('node_integrate reports a conflict without writing state', async () => {
   const parent = await create('conflict')
   const child = await create('conflict.child', 'conflict')
   await start('conflict')

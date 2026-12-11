@@ -1,5 +1,5 @@
 /**
- * `gaf.status` — read-only composition and version diagnostic.
+ * `gaf_status` — read-only composition and version diagnostic.
  *
  * Useful in a fresh preset session to confirm which role and repository the
  * plugin resolved without any write.
@@ -39,7 +39,7 @@ const OUTPUT_SCHEMA = objectSchema({
  */
 export function createStatusTool(config) {
   return {
-    name: 'gaf.status',
+    name: 'gaf_status',
     description: 'Report the active GAF role, preset, repository root and CLI paths. Read-only.',
     parameters: PARAMETERS,
     output: {
@@ -60,7 +60,7 @@ export function createStatusTool(config) {
         root = ''
       }
       return {
-        schema: 'gaf.status/0.1',
+        schema: 'gaf_status/0.1',
         version: VERSION,
         role: config.role,
         preset: config.rolePreset,

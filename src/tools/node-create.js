@@ -1,5 +1,5 @@
 /**
- * `node.create` — create a node, its initial frozen spec, work base and G1
+ * `node_create` — create a node, its initial frozen spec, work base and G1
  * evidence in one atomic ref transaction.
  *
  * @module @local/dsh-git-federation/src/tools/node-create
@@ -78,7 +78,7 @@ const OUTPUT_SCHEMA = objectSchema({
  */
 export function createNodeCreateTool(config) {
   return {
-    name: 'node.create',
+    name: 'node_create',
     description: DESCRIPTION,
     parameters: PARAMETERS,
     output: {

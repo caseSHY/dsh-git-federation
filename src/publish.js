@@ -1,7 +1,7 @@
 /**
  * Publish a node worktree to its work ref.
  *
- * Shared by the explicit `node.work.commit` tool and the `turn/end` hook. The
+ * Shared by the explicit `node_work_commit` tool and the `turn/end` hook. The
  * worktree is the only place implementation files are staged; the ref advance
  * and the node state commit are one CAS transaction.
  *

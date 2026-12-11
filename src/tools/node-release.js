@@ -1,5 +1,5 @@
 /**
- * `node.release` — G7 local tag + optional local bundle, gated by policy.
+ * `node_release` — G7 local tag + optional local bundle, gated by policy.
  * @module @local/dsh-git-federation/src/tools/node-release
  */
 
@@ -65,7 +65,7 @@ const OUTPUT_SCHEMA = objectSchema({
  */
 export function createNodeReleaseTool(config) {
   return {
-    name: 'node.release',
+    name: 'node_release',
     description: DESCRIPTION,
     parameters: PARAMETERS,
     output: {
@@ -77,7 +77,7 @@ export function createNodeReleaseTool(config) {
     timeoutMs: config.timeoutMs + 120_000,
     isConcurrencySafe: () => false,
     async execute(args, exec) {
-      if (config.role !== 'A1') fail('SCOPE_DENIED', 'node.release requires the A1 lead preset')
+      if (config.role !== 'A1') fail('SCOPE_DENIED', 'node_release requires the A1 lead preset')
       const input = checkArgs(args, { required: ['id', 'version'], optional: ['notes'] })
       const id = assertNodeId(requireString(input, 'id', { max: 200 }))
       const version = requireString(input, 'version', { max: 64 })

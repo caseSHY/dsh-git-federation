@@ -1,5 +1,5 @@
 /**
- * `node.work.commit` — explicit publication of the node worktree HEAD.
+ * `node_work_commit` — explicit publication of the node worktree HEAD.
  *
  * `turn/end` auto-commit is the normal path; this tool remains available for a
  * deliberate mid-turn checkpoint. Both routes share `publishWorktree`.
@@ -48,7 +48,7 @@ const OUTPUT_SCHEMA = objectSchema({
  */
 export function createNodeWorkCommitTool(config) {
   return {
-    name: 'node.work.commit',
+    name: 'node_work_commit',
     description: DESCRIPTION,
     parameters: PARAMETERS,
     output: {
@@ -60,7 +60,7 @@ export function createNodeWorkCommitTool(config) {
     timeoutMs: config.timeoutMs + 60_000,
     isConcurrencySafe: () => false,
     async execute(args, exec) {
-      if (config.role !== 'M2') fail('SCOPE_DENIED', 'node.work.commit requires the M2 node preset')
+      if (config.role !== 'M2') fail('SCOPE_DENIED', 'node_work_commit requires the M2 node preset')
       const input = checkArgs(args, { required: ['id', 'message'] })
       const id = assertNodeId(requireString(input, 'id', { max: 200 }))
       const message = requireString(input, 'message', { max: 20_000 })
@@ -71,7 +71,7 @@ export function createNodeWorkCommitTool(config) {
       }
       const worktreePath = resolveWorktreePath(root, config.worktreeRoot, id, state.node.generation)
       if (await findWorktree(git, root, worktreePath) === null) {
-        fail('GATE_FAILED', `node ${id} has no registered worktree; run node.work.start first`)
+        fail('GATE_FAILED', `node ${id} has no registered worktree; run node_work_start first`)
       }
       const published = await publishWorktree({
         config,

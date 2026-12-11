@@ -69,7 +69,7 @@ function namesFor(role) {
 test('A1 registers lead tools and no verifier/implementer tool', () => {
   const registered = namesFor('A1')
   assert.deepEqual(registered.names, [
-    'ccr.approve', 'ccr.submit', 'commons.approve', 'commons.publish', 'facts.check', 'gaf.status', 'node.create', 'node.integrate', 'node.new-generation', 'node.release', 'node.spec.freeze', 'node.status',
+    'ccr_approve', 'ccr_submit', 'commons_approve', 'commons_publish', 'facts_check', 'gaf_status', 'node_create', 'node_integrate', 'node_new_generation', 'node_release', 'node_spec_freeze', 'node_status',
   ])
   assert.equal(registered.sections.length, 1)
   assert.equal(registered.guards.length, 1)
@@ -82,16 +82,16 @@ test('A1 registers lead tools and no verifier/implementer tool', () => {
 test('M2 registers work tools but no verify tool', () => {
   const registered = namesFor('M2')
   assert.deepEqual(registered.names, [
-    'ccr.submit', 'commons.publish', 'facts.check', 'gaf.status', 'node.create', 'node.integrate', 'node.status', 'node.work.commit', 'node.work.start',
+    'ccr_submit', 'commons_publish', 'facts_check', 'gaf_status', 'node_create', 'node_integrate', 'node_status', 'node_work_commit', 'node_work_start',
   ])
-  assert.equal(registered.names.includes('node.verify'), false)
+  assert.equal(registered.names.includes('node_verify'), false)
   assert.match(registered.sections[0].text, /M2 implementation node/)
   registered.dispose()
 })
 
 test('V4 registers verify/read tools and no write tool', () => {
   const registered = namesFor('V4')
-  assert.deepEqual(registered.names, ['facts.check', 'gaf.status', 'node.status', 'node.verify'])
+  assert.deepEqual(registered.names, ['facts_check', 'gaf_status', 'node_status', 'node_verify'])
   assert.match(registered.sections[0].text, /V4 independent verifier/)
   registered.dispose()
 })
@@ -115,8 +115,8 @@ test('every registered tool has the mandatory definition shape', () => {
 test('the GAF guard denies direct ref and worktree access but allows GAF tools', () => {
   const { guards } = namesFor('A1')
   const guard = guards[0]
-  assert.equal(guard({ name: 'node.create', arguments: { id: 'x' } }), undefined)
-  assert.equal(guard({ name: 'facts.check', arguments: { paths: ['refs/dsh/x'] } }), undefined)
+  assert.equal(guard({ name: 'node_create', arguments: { id: 'x' } }), undefined)
+  assert.equal(guard({ name: 'facts_check', arguments: { paths: ['refs/dsh/x'] } }), undefined)
   const ref = guard({ name: 'bash', arguments: { command: 'git update-ref refs/dsh/nodes/x HEAD' } })
   assert.equal(ref.info.code, 'SCOPE_DENIED')
   assert.match(ref.reason, /refs\/dsh/)

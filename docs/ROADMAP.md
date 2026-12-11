@@ -13,18 +13,18 @@
 | E3 | bundle + Host plugin entry | done | installed as `@local/dsh-git-federation`; preset rows active |
 | E4 | 3 presets lead/node/verifier | done | `cordis.patch.yml`; `plugin_manager` rows `active` |
 | E5 | config snapshot + defaults | partial | `config-store.js` snapshots WISH/AGENTS/gaf.*/specs/docs and generates a minimal `gaf.config.yaml`; no WISH→REQ/ARCH translation yet |
-| E6 | GitStore + read-only tools | done | `gaf.status`, `node.status`; unit + integration tests |
+| E6 | GitStore + read-only tools | done | `gaf_status`, `node_status`; unit + integration tests |
 | E7 | state tree node/scope/evidence-index | done | `state.js`; integration test reads all three files back |
 | E8 | `update-ref --stdin` CAS transaction | done | every create/work/verify/integrate uses one transaction; conflict test |
-| E9 | 4-phase state machine | done (basic) | `specified → working → verified → released`; accepted CCR + `node.new-generation` opens N+1 with old refs read-only |
-| E10 | spec/scope/coverage + specHash | done (basic) | `node.create` freezes spec; `node.spec.freeze` rejects mutation; coverage validated |
+| E9 | 4-phase state machine | done (basic) | `specified → working → verified → released`; accepted CCR + `node_new_generation` opens N+1 with old refs read-only |
+| E10 | spec/scope/coverage + specHash | done (basic) | `node_create` freezes spec; `node_spec_freeze` rejects mutation; coverage validated |
 | E11 | worktree add/lock | done | `worktree.js`; integration test |
 | E12 | sparse-checkout scope | done | sparse patterns from `scope.sparse`; integration test |
-| E13 | merge-tree integration | done | `node.integrate`; pass + conflict tests |
+| E13 | merge-tree integration | done | `node_integrate`; pass + conflict tests |
 | E14 | tools/hooks/guard/restrict | partial | role-scoped tools; synchronous guard; `turn/end` auto-publish + `agent/disposed` cleanup; `agent/created` scope marker/restrict pending |
-| E15 | subagent cold start / commons | partial | `commons.publish/approve` with non-self approval; no subagent cold start |
-| E16 | G6 independent verification + quality | done (basic) | `node.verify` re-runs argv, checks tree hash + dirty tree, embeds `facts.check` in G6; no CIR/WC artifact yet |
-| E17 | CCR / recovery / UI | partial | `ccr.submit/approve` + new-generation + read-only GAF settings tab; recovery/CCR inbox pending |
+| E15 | subagent cold start / commons | partial | `commons_publish/approve` with non-self approval; no subagent cold start |
+| E16 | G6 independent verification + quality | done (basic) | `node_verify` re-runs argv, checks tree hash + dirty tree, embeds `facts_check` in G6; no CIR/WC artifact yet |
+| E17 | CCR / recovery / UI | partial | `ccr_submit/approve` + new-generation + read-only GAF settings tab; recovery/CCR inbox pending |
 | E18 | UI gate/CCR panels | partial | node/phase/gate-count dashboard live in `settings.plugins.tab`; per-gate evidence links and CCR inbox pending |
 | E19 | release G7/tag/bundle | partial | local annotated tag + G7 gated by bound `gaf.release.yaml`; no bundle/push/rollback automation |
 | E20 | demo/delivery | not started | — |

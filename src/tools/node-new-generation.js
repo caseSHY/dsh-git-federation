@@ -1,5 +1,5 @@
 /**
- * `node.new-generation` — open generation N+1 after an accepted CCR.
+ * `node_new_generation` — open generation N+1 after an accepted CCR.
  *
  * The old generation is never mutated: its spec/work/evidence refs stay
  * readable and the new node state records `supersedes`. The new work base is
@@ -68,7 +68,7 @@ const OUTPUT_SCHEMA = objectSchema({
  */
 export function createNodeNewGenerationTool(config) {
   return {
-    name: 'node.new-generation',
+    name: 'node_new_generation',
     description: DESCRIPTION,
     parameters: PARAMETERS,
     output: {
@@ -80,7 +80,7 @@ export function createNodeNewGenerationTool(config) {
     timeoutMs: config.timeoutMs + 30_000,
     isConcurrencySafe: () => false,
     async execute(args, exec) {
-      if (config.role !== 'A1') fail('SCOPE_DENIED', 'node.new-generation requires the A1 lead preset')
+      if (config.role !== 'A1') fail('SCOPE_DENIED', 'node_new_generation requires the A1 lead preset')
       const input = checkArgs(args, { required: ['id', 'spec', 'scope'], optional: ['coverage'] })
       const id = assertNodeId(requireString(input, 'id', { max: 200 }))
       const { root, git } = await repoContext(config, exec)

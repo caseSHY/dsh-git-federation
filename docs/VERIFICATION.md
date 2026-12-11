@@ -19,13 +19,13 @@ Result: **53 tests passed, 0 failed**. Coverage of the executable contract:
 
 - config validation and role→preset mapping;
 - fake-factcli parsing, `--hook`, missing executable, slot cap;
-- `facts.check` happy path, path traversal rejection, unknown arguments,
+- `facts_check` happy path, path traversal rejection, unknown arguments,
   missing factcli degradation;
 - role-scoped tool registration (A1/M2/V4), guard denial;
 - host-mode route registration and `/gaf/status` read-only snapshot/rejection paths;
-- full node flow: `node.create` (parent/child), `node.work.start` (locked
-  sparse worktree + G3), `node.work.commit` (CAS), `node.verify`
-  (pass/block + G6), `node.integrate` (pass + conflict);
+- full node flow: `node_create` (parent/child), `node_work_start` (locked
+  sparse worktree + G3), `node_work_commit` (CAS), `node_verify`
+  (pass/block + G6), `node_integrate` (pass + conflict);
 - CCR submit/accept/reject, one-open-CCR rule, non-self approval;
 - commons publish/approve, non-self approval, duplicate generation;
 - release switch false, beta tag, trial refusal; release tagPattern, local
@@ -35,6 +35,15 @@ Result: **53 tests passed, 0 failed**. Coverage of the executable contract:
   `supersedes`;
 - `turn/end` hook: completed turn auto-publishes dirty worktree; clean turn,
   blocked turn and `autoCommitOnTurnEnd: false` are no-ops.
+
+## 1.1 Tool-name normalization
+
+A live GAF session failed with `Invalid 'tools[1].name'` because the
+architecture's dotted names are not accepted by the DeepSeek tools API. All
+model-facing names now match `^[a-zA-Z0-9_-]+$` (for example `node_create`,
+`facts_check`, `gaf_status`). The architecture names remain documentation-only;
+no dual names are registered. This is verified by the registration test and by
+enumerating all 15 names against the pattern.
 
 ## 2. DSH schema acceptance
 
@@ -63,7 +72,7 @@ in each preset scope under the running Desktop profile.
 
 ## 4. Real factcli integration
 
-`facts.check` with the real factcli binary (`$FACTS_BIN`, built from
+`facts_check` with the real factcli binary (`$FACTS_BIN`, built from
 `github.com/caseSHY/factcli`) against the factcli repository returned:
 
 ```json
@@ -87,14 +96,14 @@ The tool is read-only; no managed file was changed.
 
 A disposable headless profile (`gaf-e2e`, removed afterwards) mounted this
 bundle globally with role A1 and pointed the DeepSeek Messages provider at a
-local mock server. The mock returned one `tool_use` block for `node.create`
+local mock server. The mock returned one `tool_use` block for `node_create`
 (first request) and a final text (second request). The real DSH agent loop
 executed the tool:
 
 ```jsonl
-{"type":"tool_call","callId":"toolu_mock_create","tool":"node.create","input":{"id":"e2e.node","spec":"# e2e node...","scope":{"read":["src"],"write":["src"]}}}
+{"type":"tool_call","callId":"toolu_mock_create","tool":"node_create","input":{"id":"e2e.node","spec":"# e2e node...","scope":{"read":["src"],"write":["src"]}}}
 {"type":"tool_result","callId":"toolu_mock_create","status":"completed","result":"Created e2e.node@1 (specified); spec sha256:936e..."}
-{"type":"final","reason":{"kind":"completed"},"text":"GAF node.create executed successfully."}
+{"type":"final","reason":{"kind":"completed"},"text":"GAF node_create executed successfully."}
 ```
 
 The call created the actual refs in a disposable repository:
@@ -108,7 +117,7 @@ refs/dsh/work/e2e.node/1
 ```
 
 `node.json` was readable with `phase: specified`, `gates.G1`, `specHash`,
-`workRef`, and `configRef`. A separate run called `gaf.status` and rendered
+`workRef`, and `configRef`. A separate run called `gaf_status` and rendered
 `GAF 0.1.1-alpha.0 · A1 · git-federation-lead · root /private/tmp`.
 
 This verifies the DSH tool pipeline (registration → model schema → tool call

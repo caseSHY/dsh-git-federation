@@ -92,3 +92,19 @@ facts describe --json
 Inspection calls used: `cordis_inspect_list`; `cordis_inspect_query` Host
 `Service.tools`, `Service.systemPrompt`, `Service.agentPresets`,
 `Service.subprocess`, and Host `Event.agent/created` / the Event catalog.
+
+## Model-facing tool name constraint
+
+DeepSeek rejects tools whose `name` does not match `^[a-zA-Z0-9_-]+$`. A live
+GAF request failed with:
+
+```text
+Invalid 'tools[1].name': string does not match pattern.
+Expected a string that matches the pattern '^[a-zA-Z0-9_-]+$'
+```
+
+The architecture's logical names use dots (`node.create`, `facts.check`).
+The plugin's runtime names therefore use underscores (`node_create`,
+`facts_check`, ...) and the guard allows the `node_`, `facts_`, `gaf_`, `ccr_`
+and `commons_` prefixes. This is a naming normalization, not a compatibility
+layer: only the underscore names are registered.
