@@ -192,10 +192,13 @@ dsh-git-federation/
 ```sh
 node --check index.js
 node --test
+# 需要运行中的 DSH 安装（打包在 app.asar 内，普通 Node 读不到）：
+ELECTRON_RUN_AS_NODE=1 "$DSH_NODE_EXECUTABLE" scripts/validate-dsh-schemas.mjs
 ```
 
 无构建步骤、无运行时依赖；Node.js ≥ 22.19。测试使用临时 Git 仓库与假 `facts`
-可执行文件，不依赖网络。
+可执行文件，不依赖网络。schema 校验用 DSH 自己的 `assertSupportedJsonSchema`，
+能抓到 `maxLength` 这类 DSH 子集不支持的 JSON Schema 关键字。
 
 ---
 

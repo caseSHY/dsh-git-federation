@@ -2,7 +2,7 @@
   "name": "@local/dsh-git-federation",
   "version": "0.1.1-alpha.0",
   "private": true,
-  "description": "GAF (Git-native Agent Federation) 0.1.1-alpha.0 — a DeepSeek Harness preset-mode bundle for Git-ref state, worktree isolation and evidence gates.",
+  "description": "GAF (Git-native Agent Federation) 0.1.1-alpha.0 \u2014 a DeepSeek Harness preset-mode bundle for Git-ref state, worktree isolation and evidence gates.",
   "type": "module",
   "license": "MIT",
   "engines": {
@@ -29,7 +29,8 @@
     "check": "node --check index.js && node --test",
     "test": "node --test",
     "test:unit": "node --test test/unit",
-    "test:integration": "node --test test/integration"
+    "test:integration": "node --test test/integration",
+    "validate:schemas": "node scripts/validate-dsh-schemas.mjs"
   },
   "keywords": [
     "dsh",
