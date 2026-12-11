@@ -128,6 +128,19 @@ execution → result rendering → next step) with the plugin, **not** the quali
 of a real model's reasoning. The mock server and test profile are not part of
 the repo.
 
+## 6.1 Live guard verification
+
+A disposable headless profile mounted the bundle and a mock model invoked the
+real `write` tool:
+
+- `/tmp/gaf-guard-e2e/docs/README.md` with body `refs/dsh/specs/** MKTREE` →
+  `status: completed`, file created;
+- `/tmp/gaf-guard-e2e/.dsh/worktrees/x/file` → `status: error`,
+  `GAF_SCOPE_DENIED` with `field=file_path`, `pattern=.dsh worktrees`,
+  `matchedText`, `offset` and `hint`; the file was not created.
+
+The headless profile, mock server and repository were removed afterwards.
+
 ## 7. Client dashboard
 
 The client half registered a `settings.plugins.tab` occupant:

@@ -60,6 +60,17 @@ use node_* / evidence tools instead of raw Git plumbing
 - `guardDenials`：当前预设生命周期内的拒绝次数；
 - `lastGuard`：最近一次拒绝摘要（tool/pattern/time）。
 
+## 真实 DSH 验证
+
+一次性 headless profile 挂载本 bundle，mock Messages API 让真实 DSH agent loop 调用 `write`：
+
+| 场景 | 结果 |
+|---|---|
+| `file_path=/tmp/gaf-guard-e2e/docs/README.md`，正文含 `refs/dsh/specs/** MKTREE` | `tool_result status=completed`，文件写入成功 |
+| `file_path=/tmp/gaf-guard-e2e/.dsh/worktrees/x/file` | `status=error`，`GAF_SCOPE_DENIED`，结构化 `field/pattern/matchedText/offset/hint`，目标文件不存在 |
+
+这证明修复在真实 DSH 工具管线中生效，而不只是单元测试桩。
+
 ## 安全边界
 
 这是**防误写护栏**，不是沙箱。无法静态求值的变量、命令替换、heredoc 数据段
