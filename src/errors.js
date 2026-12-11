@@ -21,6 +21,7 @@ export const ERROR_CODES = Object.freeze({
   INVALID_ARGUMENT: false,
   INVALID_PATH: false,
   GIT_FAILED: false,
+  UNAVAILABLE: false,
 })
 
 /** A GAF error carrying a stable code and optional detail. */

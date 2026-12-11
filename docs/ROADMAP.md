@@ -11,7 +11,7 @@
 | E1 | API baseline (bundle/preset/tools/events) | done | `docs/API-VERIFICATION.md`, live Inspect queries |
 | E2 | Git primitive verification + fixture | done | integration tests exercise `update-ref --stdin`, `commit-tree`, `mktree`, `worktree`, `sparse-checkout`, `merge-tree` |
 | E3 | bundle + Host plugin entry | done | installed as `@local/dsh-git-federation`; preset rows active |
-| E4 | 3 presets lead/node/verifier | done | `cordis.patch.yml`; `plugin_manager` rows `active` |
+| E4 | 3 presets lead/node/verifier | done (basic) | `cordis.patch.yml`; M2/V4 scope refusal + `node_dispatch` |
 | E5 | config snapshot + defaults | partial | `config-store.js` snapshots WISH/AGENTS/gaf.*/specs/docs and generates a minimal `gaf.config.yaml`; no WISH→REQ/ARCH translation yet |
 | E6 | GitStore + read-only tools | done | `gaf_status`, `node_status`; unit + integration tests |
 | E7 | state tree node/scope/evidence-index | done | `state.js`; integration test reads all three files back |
@@ -22,7 +22,7 @@
 | E12 | sparse-checkout scope | done | sparse patterns from `scope.sparse`; integration test |
 | E13 | merge-tree integration | done | `node_integrate`; pass + conflict tests |
 | E14 | tools/hooks/guard/restrict | partial | role-scoped tools; field-aware synchronous guard with structured denials + `gaf_status` counters; `turn/end` auto-publish + `agent/disposed` cleanup; `agent/created` scope marker/restrict pending |
-| E15 | subagent cold start / commons | partial | `commons_publish/approve` with non-self approval; no subagent cold start |
+| E15 | subagent cold start / commons | done (basic) | `commons_*` + `node_dispatch` local cold start + validated scope marker; no scheduler queue/cancel |
 | E16 | G6 independent verification + quality | done (basic) | `node_verify` re-runs argv, checks tree hash + dirty tree, embeds `facts_check` in G6; no CIR/WC artifact yet |
 | E17 | CCR / recovery / UI | partial | `ccr_submit/approve` + new-generation + `node_recover` + read-only GAF settings tab; CCR inbox/recovery drill pending |
 | E18 | UI gate/CCR panels | partial | node/phase/gate-count + CCR inbox live in `settings.plugins.tab`; per-gate evidence links pending |

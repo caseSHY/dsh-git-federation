@@ -25,7 +25,7 @@
 | Git 最低版本 | `2.40`（本机实测 `2.56.1`） |
 | factcli | 可选，`0.0.11.a` 实测 |
 | 预设 | 3 个（lead / node / verifier） |
-| 工具 | 18 个工具定义（按角色注册，共 31 个挂载）：`gaf_status`、`facts_check`、`node.*`（create/spec.freeze/decompose/governance/new-generation/status/work.start/work.commit/verify/integrate/release/recover）、`ccr.*`、`commons.*` |
+| 工具 | 20 个工具定义（按角色注册，共 34 个挂载）：`gaf_status`、`facts_check`、`node.*`（create/spec.freeze/decompose/dispatch/governance/new-generation/status/work.start/work.commit/verify/integrate/release/recover/scope）、`ccr.*`、`commons.*` |
 | 端到端验证 | 无真实 LLM 推理测试；已用本地 mock Messages API 跑通真实 DSH agent loop 的 `gaf_status`/`node_create` |
 | 发布 | G7 本地 tag + 可选本地 Git bundle/checksum + rollback plan 校验；不 push、不建 GitHub Release |
 | Client 面板 | Settings → Plugins → **GAF** 只读节点面板 + CCR 收件箱；Host 路由 `GET /gaf/status?root=...` |
@@ -117,6 +117,10 @@ G4 在进入 working 前自动检查 coverage；缺口会阻断（不会创建 w
 `node_governance` 把 CIR/Wish Coverage 写进同一 G4 evidence（`concept-review.json`、
 `wish-coverage.json`），G4 通过后才可开始工作。`node_recover` 在重启后验证 refs
 一致性与 gate 链，不写状态。
+
+内部 M2/V4 预设通过 `.dsh/scope.json` 获得节点上下文；无 scope 时 `agent/created`
+拒绝启动。A1 可用 `node_scope` 手工标记，或 `node_dispatch` 冷启动子 Agent。
+详见 [`docs/SCOPE.md`](docs/SCOPE.md)。
 
 ### 工具命名
 

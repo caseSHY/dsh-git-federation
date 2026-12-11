@@ -10,6 +10,7 @@
  */
 
 import { normalizeConfig } from './src/config.js'
+import { createAgentCreatedHook } from './src/hooks/agent-created.js'
 import { createTurnEndHook } from './src/hooks/turn-end.js'
 import { createStatusRoute } from './src/host-route.js'
 import { FactsClient } from './src/facts.js'
@@ -22,10 +23,12 @@ import { createCcrSubmitTool } from './src/tools/ccr-submit.js'
 import { createFactsCheckTool } from './src/tools/facts-check.js'
 import { createNodeCreateTool } from './src/tools/node-create.js'
 import { createNodeDecomposeTool } from './src/tools/node-decompose.js'
+import { createNodeDispatchTool } from './src/tools/node-dispatch.js'
 import { createNodeGovernanceTool } from './src/tools/node-governance.js'
 import { createNodeIntegrateTool } from './src/tools/node-integrate.js'
 import { createNodeNewGenerationTool } from './src/tools/node-new-generation.js'
 import { createNodeRecoverTool } from './src/tools/node-recover.js'
+import { createNodeScopeTool } from './src/tools/node-scope.js'
 import { createNodeReleaseTool } from './src/tools/node-release.js'
 import { createNodeSpecFreezeTool } from './src/tools/node-spec-freeze.js'
 import { createNodeStatusTool } from './src/tools/node-status.js'
@@ -38,7 +41,7 @@ import { createStatusTool } from './src/tools/status.js'
 export const name = 'git-federation'
 
 /** Services this plugin requires. */
-export const inject = ['tools', 'systemPrompt']
+export const inject = { required: ['tools', 'systemPrompt'], optional: ['subagents'] }
 
 /**
  * Tools every GAF role gets.
@@ -59,11 +62,14 @@ function commonTools(config, facts, guardStats) {
  * preset never registers a write tool, so hiding is not prompt-dependent.
  * @param {ReturnType<typeof normalizeConfig>} config
  */
-function roleTools(config, sessions) {
+function roleTools(config, sessions, subagents) {
   switch (config.role) {
     case 'A1':
       return [
         createNodeCreateTool(config),
+        createNodeWorkStartTool(config, sessions),
+        createNodeScopeTool(config),
+        createNodeDispatchTool(config, subagents),
         createNodeSpecFreezeTool(config),
         createNodeDecomposeTool(config),
         createNodeGovernanceTool(config),
@@ -121,6 +127,7 @@ export function apply(ctx, config) {
   const facts = new FactsClient(cfg)
   const sessions = new Map()
   const guardStats = createGuardStats()
+  const subagents = typeof ctx.get === 'function' ? ctx.get('subagents') : ctx.subagents
 
   ctx.effect(() => ctx.systemPrompt.section({
     name: 'gaf.role',
@@ -128,12 +135,13 @@ export function apply(ctx, config) {
     text: rolePrompt(cfg),
   }), 'gaf.prompt.role')
 
-  const tools = [...commonTools(cfg, facts, guardStats), ...roleTools(cfg, sessions)]
+  const tools = [...commonTools(cfg, facts, guardStats), ...roleTools(cfg, sessions, subagents)]
   for (const definition of tools) {
     ctx.effect(() => ctx.tools.register(definition), `gaf.tool.${definition.name}`)
   }
 
   ctx.effect(() => ctx.tools.guard(createGuard(guardStats)), 'gaf.guard')
+  ctx.effect(() => ctx.on('agent/created', createAgentCreatedHook(cfg, sessions)), 'gaf.hook.agent-created')
   ctx.effect(() => ctx.on('session/event', createTurnEndHook(cfg, sessions)), 'gaf.hook.turn-end')
   ctx.effect(() => ctx.on('agent/disposed', payload => {
     sessions.delete(String(payload.agent.id))

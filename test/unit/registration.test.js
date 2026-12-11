@@ -66,14 +66,15 @@ function namesFor(role) {
   }
 }
 
-test('A1 registers lead tools and no verifier/implementer tool', () => {
+test('A1 registers lead tools and no verifier tool', () => {
   const registered = namesFor('A1')
   assert.deepEqual(registered.names, [
-    'ccr_approve', 'ccr_submit', 'commons_approve', 'commons_publish', 'facts_check', 'gaf_status', 'node_create', 'node_decompose', 'node_governance', 'node_integrate', 'node_new_generation', 'node_recover', 'node_release', 'node_spec_freeze', 'node_status',
+    'ccr_approve', 'ccr_submit', 'commons_approve', 'commons_publish', 'facts_check', 'gaf_status', 'node_create', 'node_decompose', 'node_dispatch', 'node_governance', 'node_integrate', 'node_new_generation', 'node_recover', 'node_release', 'node_scope', 'node_spec_freeze', 'node_status', 'node_work_start',
   ])
   assert.equal(registered.sections.length, 1)
   assert.equal(registered.guards.length, 1)
   assert.equal(registered.listeners.some(item => item.event === 'session/event'), true)
+  assert.equal(registered.listeners.some(item => item.event === 'agent/created'), true)
   assert.equal(registered.listeners.some(item => item.event === 'agent/disposed'), true)
   assert.match(registered.sections[0].text, /A1 lead architect/)
   registered.dispose()

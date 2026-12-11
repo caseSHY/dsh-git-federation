@@ -49,6 +49,9 @@ const DEFAULTS = Object.freeze({
   timeoutMs: 120_000,
   maxFactsSlots: 100,
   autoCommitOnTurnEnd: true,
+  subagentProvider: 'spawn',
+  nodePreset: 'git-federation-node',
+  verifierPreset: 'git-federation-verifier',
 })
 
 /**
@@ -123,6 +126,15 @@ export function normalizeConfig(raw) {
     invalid('autoCommitOnTurnEnd', 'must be a boolean')
   }
 
+  const subagentProvider = source.subagentProvider ?? DEFAULTS.subagentProvider
+  if (typeof subagentProvider !== 'string' || subagentProvider.trim() === '') {
+    invalid('subagentProvider', 'must be a non-empty provider name')
+  }
+  const nodePreset = source.nodePreset ?? DEFAULTS.nodePreset
+  if (typeof nodePreset !== 'string' || nodePreset.trim() === '') invalid('nodePreset', 'must be a non-empty preset id')
+  const verifierPreset = source.verifierPreset ?? DEFAULTS.verifierPreset
+  if (typeof verifierPreset !== 'string' || verifierPreset.trim() === '') invalid('verifierPreset', 'must be a non-empty preset id')
+
   return Object.freeze({
     ...DEFAULTS,
     ...source,
@@ -139,6 +151,9 @@ export function normalizeConfig(raw) {
     timeoutMs,
     maxFactsSlots,
     autoCommitOnTurnEnd,
+    subagentProvider,
+    nodePreset,
+    verifierPreset,
   })
 }
 

@@ -49,7 +49,7 @@ export function rolePrompt(config) {
         '## Your role: A1 lead architect',
         '',
         '- Translate WISH into REQ/ARCH and node specs; freeze a spec before work starts.',
-        '- Create nodes, decompose a parent into children with `node_decompose` (coverage gaps block G4), and record CIR/Wish Coverage with `node_governance`.',
+        '- Create nodes, decompose a parent into children with `node_decompose` (coverage gaps block G4), record CIR/Wish Coverage with `node_governance`, and cold-start M2/V4 children with `node_dispatch` after `node_work_start` + `node_scope`.',
         '- Approve commons and CCR changes; never approve your own proposal.',
         '- Release only when G7 is enabled and evidence exists. Keep `release.enabled: false` for experiments.',
         '- Do not implement node internals yourself; hand the frozen spec to an M2 node.',
