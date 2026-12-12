@@ -70,7 +70,7 @@ function namesFor(role) {
 test('A1 registers lead tools and no verifier tool', () => {
   const registered = namesFor('A1')
   assert.deepEqual(registered.names, [
-    'ccr_approve', 'ccr_submit', 'commons_approve', 'commons_publish', 'facts_check', 'gaf_bootstrap', 'gaf_status', 'node_create', 'node_decompose', 'node_dispatch', 'node_governance', 'node_integrate', 'node_new_generation', 'node_recover', 'node_release', 'node_scope', 'node_spec_freeze', 'node_status', 'node_work_start',
+    'ccr_approve', 'ccr_submit', 'commons_approve', 'commons_publish', 'facts_check', 'gaf_bootstrap', 'gaf_status', 'node_change_plan', 'node_create', 'node_decompose', 'node_dispatch', 'node_governance', 'node_integrate', 'node_new_generation', 'node_recover', 'node_release', 'node_scope', 'node_spec_freeze', 'node_status', 'node_work_start', 'wish_confirm',
   ])
   assert.equal(registered.sections.length, 1)
   assert.equal(registered.guards.length, 1)
@@ -85,7 +85,7 @@ test('A1 registers lead tools and no verifier tool', () => {
 test('M2 registers work tools but no verify tool', () => {
   const registered = namesFor('M2')
   assert.deepEqual(registered.names, [
-    'ccr_submit', 'commons_publish', 'facts_check', 'gaf_status', 'node_create', 'node_decompose', 'node_integrate', 'node_recover', 'node_status', 'node_work_commit', 'node_work_start',
+    'ccr_submit', 'commons_publish', 'facts_check', 'gaf_status', 'node_change_plan', 'node_create', 'node_decompose', 'node_integrate', 'node_recover', 'node_status', 'node_work_commit', 'node_work_start',
   ])
   assert.equal(registered.names.includes('node_verify'), false)
   assert.match(registered.sections[0].text, /M2 implementation node/)

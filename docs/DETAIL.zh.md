@@ -15,9 +15,10 @@
 
 当前注册：
 
+- `gaf_bootstrap` / `wish_confirm` — 愿望复述与人类确认；
 - `gaf_status` — 只读组合诊断；
 - `facts_check` — 只读 factcli 一致性检查，作为事实证据输入；
-- `node_create / node_spec_freeze / node_decompose / node_governance /
+- `node_create / node_spec_freeze / node_decompose / node_governance / node_change_plan /
   node_new_generation / node_status / node_work_start / node_work_commit /
   node_verify / node_verify_clean / node_integrate / node_release / node_recover / node_scope /
   node_dispatch` — Git ref 节点状态机：

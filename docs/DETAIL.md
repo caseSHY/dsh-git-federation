@@ -22,7 +22,8 @@ This alpha currently registers:
 - `gaf_status` — read-only composition diagnostic;
 - `facts_check` — read-only factcli consistency check, the fact-consistency
   evidence input;
-- `node_create`, `node_spec_freeze`, `node_decompose`, `node_governance`,
+- `gaf_bootstrap` / `wish_confirm` — WISH → 愿望复述/模块图/变更协议，并记录人类/P0 确认；
+- `node_create`, `node_spec_freeze`, `node_decompose`, `node_governance`, `node_change_plan`,
   `node_new_generation`, `node_status`, `node_work_start`, `node_work_commit`,
   `node_verify`, `node_verify_clean`, `node_integrate`, `node_release`, `node_recover`, `node_scope`,
   `node_dispatch` — the
@@ -35,6 +36,11 @@ This alpha currently registers:
   approval and a decision that only authorizes a new generation;
 - `commons_publish` / `commons_approve` — shared assets in separately governed
   refs with non-self approval.
+
+`wish_confirm` records the confirmer/channel/hash; it is an audit artifact, not
+an identity service, and A1 cannot self-confirm. `node_change_plan` records a
+refactor or public change as G4 `change-plan.json`; refactor requires
+`publicDelta=none`, public change requires `specDiff`/consumers/contract tests.
 
 The role boundary is physical: the V4 preset does not register a write tool,
 the M2 preset does not register a release/approve tool, and A1 does not

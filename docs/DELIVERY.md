@@ -6,7 +6,7 @@
 |---|---|
 | DSH bundle / preset | `package.json`、`cordis.patch.yml`、`index.js` |
 | 三个 preset | `git-federation-lead`（A1）、`-node`（M2）、`-verifier`（V4） |
-| 工具 | 22 个定义 / 36 个角色挂载（`README.md` 表格） |
+| 工具 | 24 个定义 / 39 个角色挂载（`README.md` 表格） |
 | 状态与证据 | `refs/dsh/**`；`src/model.js`、`state.js`、`git.js`、`hooks/` |
 | 治理 | coverage G4、CIR/Wish Coverage、CCR、Commons、release G7 |
 | 冷启动 | `node_scope` marker、`node_dispatch` + `agent/created` |
@@ -17,8 +17,8 @@
 
 ## 验证
 
-- `node --test`：**84 tests, 0 failed**；
-- DSH schema：36 个 role-scoped 注册（22 个唯一工具）通过
+- `node --test`：**89 tests, 0 failed**；
+- DSH schema：39 个 role-scoped 注册（24 个唯一工具）通过
   `assertSupportedJsonSchema`；
 - 真实 DSH headless + mock Messages API：
   - 父 A1 调 `node_dispatch`；
