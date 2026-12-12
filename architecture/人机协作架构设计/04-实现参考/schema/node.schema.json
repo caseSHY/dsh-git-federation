@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gaf.local/schemas/node.schema.json",
+  "title": "GAF V0.1 Node State",
+  "description": "refs/dsh/nodes/<id> 指向的 node.json；版本线 0.1。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "parent",
+    "children",
+    "generation",
+    "phase",
+    "status",
+    "configRef",
+    "configHash",
+    "specRef",
+    "specHash",
+    "workRef",
+    "gates",
+    "ccr",
+    "supersedes",
+    "updatedAt"
+  ],
+  "properties": {
+    "schema": { "const": "dsh.node/0.1" },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)*$"
+    },
+    "parent": {
+      "oneOf": [
+        { "type": "null" },
+        { "type": "string", "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)*$" }
+      ]
+    },
+    "children": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)*$" },
+      "uniqueItems": true
+    },
+    "generation": { "type": "integer", "minimum": 0 },
+    "phase": {
+      "enum": ["specified", "working", "verified", "released", "superseded"]
+    },
+    "status": { "enum": ["active", "blocked", "failed"] },
+    "configRef": { "$ref": "#/$defs/configRef" },
+    "configHash": { "$ref": "#/$defs/hash" },
+    "specRef": { "$ref": "#/$defs/specRef" },
+    "specHash": { "$ref": "#/$defs/hash" },
+    "workRef": { "$ref": "#/$defs/workRef" },
+    "workTreeHash": { "$ref": "#/$defs/hash" },
+    "gates": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/evidenceRef" }
+    },
+    "ccr": {
+      "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/ccrRef" }]
+    },
+    "supersedes": {
+      "oneOf": [{ "type": "null" }, { "type": "string", "minLength": 1 }]
+    },
+    "updatedAt": { "type": "string", "format": "date-time" }
+  },
+  "$defs": {
+    "hash": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+    "configRef": {
+      "type": "string",
+      "pattern": "^refs/dsh/config/[0-9]+$"
+    },
+    "specRef": {
+      "type": "string",
+      "pattern": "^refs/dsh/specs/[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)*/[0-9]+$"
+    },
+    "workRef": {
+      "type": "string",
+      "pattern": "^refs/dsh/work/[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)*/[0-9]+$"
+    },
+    "evidenceRef": {
+      "type": "string",
+      "pattern": "^refs/dsh/evidence/[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)*/[0-9]+/G[0-7]$"
+    },
+    "ccrRef": {
+      "type": "string",
+      "pattern": "^refs/dsh/ccr/[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)*/[0-9]+$"
+    }
+  }
+}

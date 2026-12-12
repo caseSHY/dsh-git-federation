@@ -460,11 +460,14 @@ GAF 是 **契约与证据护栏**，不是安全沙箱：
 - [`docs/COMPLETION-AUDIT.md`](docs/COMPLETION-AUDIT.md)：完成度审计与残余风险；
 - [`docs/ROADMAP.md`](docs/ROADMAP.md)：里程碑与未完成项。
 
-架构与方法论在仓库外：
+架构与方法论保存在仓库内的独立目录：
 
-- `../人机协作架构设计/02-设计/PARADIGM.md`：WOCEP 范式；
-- `../人机协作架构设计/02-设计/MAINTAINABILITY.md`：长期维护控制；
-- `../人机架构设计-DSH预设模式插件开发计划/15-愿望编程工程化.md`：WP17 路线。
+- [`architecture/README.md`](architecture/README.md)：快照索引与同步说明；
+- [`architecture/人机协作架构设计/02-设计/PARADIGM.md`](architecture/人机协作架构设计/02-设计/PARADIGM.md)：WOCEP 范式；
+- [`architecture/人机协作架构设计/02-设计/MAINTAINABILITY.md`](architecture/人机协作架构设计/02-设计/MAINTAINABILITY.md)：长期维护控制；
+- [`architecture/人机架构设计-DSH预设模式插件开发计划/15-愿望编程工程化.md`](architecture/人机架构设计-DSH预设模式插件开发计划/15-愿望编程工程化.md)：WP17 路线。
+
+> 架构文档与代码分开存放：改架构时先改源目录，再同步到 `architecture/`，并用嵌套 MANIFEST 校验。
 
 如果你只读一篇，读这里；如果你要改插件，读 `docs/DETAIL.md`。
 

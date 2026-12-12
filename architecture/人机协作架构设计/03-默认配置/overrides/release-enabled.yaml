@@ -1,0 +1,24 @@
+# GAF V0.1.0a 发布策略
+# 复制到项目根：gaf.release.yaml
+schema: gaf.release/0.1
+enabled: true
+
+tagPattern: "dsh/releases/{version}"
+
+bundle:
+  enabled: true
+  includeNodes: true
+
+github:
+  release: true
+  verifyTag: true
+  draft: false
+
+require:
+  gates: [G6, G7]
+  verifier: V4
+  approver: A1
+
+rollback:
+  required: true
+  plan: docs/release/rollback.md

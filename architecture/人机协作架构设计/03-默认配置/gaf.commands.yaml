@@ -1,0 +1,37 @@
+# 许愿式默认档：CLI 白名单
+# 只读 + ref/对象/证据 + worktree/merge；默认不 push、不发 Release。
+schema: gaf.commands/0.1
+mode: allowlist
+
+commands:
+  git.status.v2: { gates: [G1, G3, G5, G6], mode: read }
+  git.diff.name.status: { gates: [G4, G5, G6], mode: read }
+  git.refs.list: { gates: [G1, G5, G7], mode: read }
+  git.ref.resolve: { gates: [G1, G3, G5], mode: read }
+  git.commit.read: { gates: [G1, G5, G7], mode: read }
+  git.tree.list: { gates: [G5, G6], mode: read }
+  git.object.exists: { gates: [G1, G3, G5], mode: read }
+  git.cat.batch: { gates: [G5, G6], mode: read }
+  git.rev.parse: { gates: [G5, G6], mode: read }
+
+  git.hash.write: { gates: [G5, G6], mode: write, approval: task }
+  git.tree.write: { gates: [G5, G6], mode: write, approval: task }
+  git.commit.write: { gates: [G5, G6], mode: write, approval: task }
+  git.commit.write.root: { gates: [G5, G6], mode: write, approval: task }
+  git.ref.txn: { gates: [G5], mode: write, approval: task }
+
+  git.worktree.list: { gates: [G1, G6], mode: read }
+  git.worktree.add: { gates: [G6], mode: write, approval: task }
+  git.worktree.lock: { gates: [G6], mode: write, approval: task }
+  git.worktree.unlock: { gates: [G6], mode: write, approval: task }
+  git.worktree.remove: { gates: [G6], mode: write, approval: task }
+  git.sparse.init: { gates: [G6], mode: write, approval: task }
+  git.sparse.set: { gates: [G6], mode: write, approval: task }
+
+  git.merge.tree: { gates: [G6], mode: read }
+  git.range.diff: { gates: [G4, G6], mode: read }
+
+  git.notes.add: { gates: [G5, G7], mode: write, approval: task }
+  git.notes.show: { gates: [G5, G7], mode: read }
+  git.bundle.create: { gates: [G7], mode: write, approval: A1 }
+  git.bundle.verify: { gates: [G7], mode: read }

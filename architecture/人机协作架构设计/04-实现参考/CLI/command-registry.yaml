@@ -1,0 +1,420 @@
+# GAF V0.1.0a CLI 注册表（高级 Git 原生）
+# 无旧版本兼容；只使用 Git >= 2.40 的现代能力。
+schemaVersion: 0.1
+updatedAt: "2026-12-11"
+
+tools:
+  git:
+    bin: git
+    path: "{GIT_PATH}"
+    minVersion: "2.40.0"
+  gh:
+    bin: gh
+    path: "{GH_PATH}"
+    minVersion: "2.50.0"
+    optionalWhen: "hostAllowlist empty"
+
+defaults:
+  git:
+    prefix:
+      - "-C"
+      - "{root}"
+      - "--no-pager"
+      - "--no-optional-locks"
+      - "-c"
+      - "core.fsmonitor=false"
+      - "-c"
+      - "core.quotepath=false"
+      - "-c"
+      - "core.logAllRefUpdates=always"
+      - "-c"
+      - "color.ui=false"
+      - "-c"
+      - "advice.detachedHead=false"
+  gh:
+    prefix: []
+
+placeholders:
+  root:        { kind: absolutePath }
+  ref:         { kind: dshRef }
+  oid:         { kind: oid }
+  commit:      { kind: oidOrDshRef }
+  tree:        { kind: oid }
+  parent:      { kind: oid }
+  messageFile: { kind: controlledFile }
+  path:        { kind: worktreePath }
+  worktree:    { kind: worktreePath }
+  paths:       { kind: repoPathList, max: 500 }
+  left:        { kind: oidOrDshRef }
+  right:       { kind: oidOrDshRef }
+  range:       { kind: range }
+  file:        { kind: controlledFile }
+  notesFile:   { kind: controlledFile }
+  tag:         { kind: releaseVersion }   # dsh/releases/0.1.Na
+  remote:      { kind: remoteName }
+  refspecs:    { kind: refspecList, max: 50 }
+  reason:      { kind: safeText, max: 200 }
+  host:        { kind: hostAllowlist }
+  repo:        { kind: ownerRepo }
+  pr:          { kind: positiveInt }
+
+commands:
+  # ---------- read: refs/objects ----------
+  - id: git.refs.list
+    tool: git
+    argv: ["for-each-ref", "--format=%(refname) %(objectname) %(objecttype)", "refs/dsh/"]
+    mode: read
+    gates: [G1, G5, G7]
+    timeoutMs: 10000
+    parser: refs-list
+    exit: { ok: [0] }
+    cache: turn
+
+  - id: git.ref.resolve
+    tool: git
+    argv: ["rev-parse", "--verify", "{ref}"]
+    mode: read
+    gates: [G1, G3, G5]
+    timeoutMs: 5000
+    parser: oid
+    exit: { ok: [0], expectedNonZero: { 1: "missing" } }
+    cache: turn
+
+  - id: git.reflog
+    tool: git
+    argv: ["log", "-g", "--format=%H %gs", "{ref}"]
+    mode: read
+    gates: [G5, G7]
+    timeoutMs: 10000
+    parser: reflog
+    exit: { ok: [0] }
+    cache: none
+
+  - id: git.commit.read
+    tool: git
+    argv: ["cat-file", "commit", "{commit}"]
+    mode: read
+    gates: [G1, G5, G7]
+    timeoutMs: 10000
+    parser: commit-object
+    exit: { ok: [0] }
+    cache: turn
+
+  - id: git.tree.list
+    tool: git
+    argv: ["ls-tree", "-r", "-z", "--full-tree", "{tree}"]
+    mode: read
+    gates: [G5, G6]
+    timeoutMs: 60000
+    maxStdoutBytes: 268435456
+    parser: ls-tree
+    requiresCompleteOutput: true
+    exit: { ok: [0] }
+    cache: none
+
+  - id: git.object.exists
+    tool: git
+    argv: ["cat-file", "-e", "{oid}"]
+    mode: read
+    gates: [G1, G3, G5]
+    timeoutMs: 5000
+    parser: exit-only
+    exit: { ok: [0], expectedNonZero: { 1: "missing" } }
+    cache: turn
+
+  - id: git.cat.batch
+    tool: git
+    argv: ["cat-file", "--batch-check"]
+    mode: read
+    gates: [G5, G6]
+    timeoutMs: 15000
+    stdin: bytes
+    parser: batch-check
+    exit: { ok: [0] }
+    cache: none
+
+  # ---------- write: objects ----------
+  - id: git.hash.write
+    tool: git
+    argv: ["hash-object", "-w", "--stdin"]
+    mode: write
+    gates: [G5, G6]
+    timeoutMs: 15000
+    stdin: bytes
+    parser: oid
+    approval: task
+    exit: { ok: [0] }
+    cache: none
+
+  - id: git.tree.write
+    tool: git
+    argv: ["mktree", "-z"]
+    mode: write
+    gates: [G5, G6]
+    timeoutMs: 15000
+    stdin: bytes
+    parser: oid
+    approval: task
+    exit: { ok: [0] }
+    cache: none
+
+  - id: git.commit.write
+    tool: git
+    argv: ["commit-tree", "{tree}", "-F", "{messageFile}", "-p", "{parent}"]
+    mode: write
+    gates: [G5, G6]
+    timeoutMs: 15000
+    parser: oid
+    approval: task
+    exit: { ok: [0] }
+    cache: none
+
+  - id: git.commit.write.root
+    tool: git
+    argv: ["commit-tree", "{tree}", "-F", "{messageFile}"]
+    mode: write
+    gates: [G5, G6]
+    timeoutMs: 15000
+    parser: oid
+    approval: task
+    exit: { ok: [0] }
+    cache: none
+
+  - id: git.ref.txn
+    tool: git
+    argv: ["update-ref", "--stdin"]
+    mode: write
+    gates: [G5, G7]
+    timeoutMs: 15000
+    stdin: bytes
+    parser: exit-only
+    approval: task
+    exit: { ok: [0] }
+    cache: none
+
+  # ---------- worktree / sparse ----------
+  - id: git.worktree.list
+    tool: git
+    argv: ["worktree", "list", "--porcelain", "-z"]
+    mode: read
+    gates: [G1, G6]
+    timeoutMs: 10000
+    parser: worktree-list
+    exit: { ok: [0] }
+    cache: turn
+
+  - id: git.worktree.add
+    tool: git
+    argv: ["worktree", "add", "--detach", "{path}", "{commit}"]
+    mode: write
+    gates: [G6]
+    timeoutMs: 60000
+    parser: exit-only
+    approval: task
+    exit: { ok: [0] }
+    cache: none
+
+  - id: git.worktree.lock
+    tool: git
+    argv: ["worktree", "lock", "--reason", "{reason}", "{path}"]
+    mode: write
+    gates: [G6]
+    timeoutMs: 10000
+    parser: exit-only
+    approval: task
+    exit: { ok: [0] }
+    cache: none
+
+  - id: git.worktree.unlock
+    tool: git
+    argv: ["worktree", "unlock", "{path}"]
+    mode: write
+    gates: [G6]
+    timeoutMs: 10000
+    parser: exit-only
+    approval: task
+    exit: { ok: [0] }
+    cache: none
+
+  - id: git.worktree.remove
+    tool: git
+    argv: ["worktree", "remove", "{path}"]
+    mode: write
+    gates: [G6]
+    timeoutMs: 60000
+    parser: exit-only
+    approval: task
+    exit: { ok: [0] }
+    cache: none
+
+  - id: git.sparse.init
+    tool: git
+    argv: ["-C", "{worktree}", "sparse-checkout", "init", "--cone"]
+    mode: write
+    gates: [G6]
+    timeoutMs: 15000
+    parser: exit-only
+    approval: task
+    exit: { ok: [0] }
+    cache: none
+
+  - id: git.sparse.set
+    tool: git
+    argv: ["-C", "{worktree}", "sparse-checkout", "set", "--cone", "{paths...}"]
+    mode: write
+    gates: [G6]
+    timeoutMs: 30000
+    parser: exit-only
+    approval: task
+    exit: { ok: [0] }
+    cache: none
+
+  # ---------- merge / review ----------
+  - id: git.merge.tree
+    tool: git
+    argv: ["merge-tree", "--write-tree", "{left}", "{right}"]
+    mode: read
+    gates: [G6]
+    timeoutMs: 60000
+    parser: merge-tree
+    exit: { ok: [0], expectedNonZero: { 1: "conflict" } }
+    cache: none
+
+  - id: git.range.diff
+    tool: git
+    argv: ["range-diff", "{range}"]
+    mode: read
+    gates: [G4, G6]
+    timeoutMs: 30000
+    maxStdoutBytes: 67108864
+    parser: range-diff
+    exit: { ok: [0] }
+    cache: none
+
+  # ---------- notes / release ----------
+  - id: git.notes.add
+    tool: git
+    argv: ["notes", "--ref=dsh/evidence", "add", "-F", "{file}", "{commit}"]
+    mode: write
+    gates: [G5, G7]
+    timeoutMs: 10000
+    parser: exit-only
+    approval: task
+    exit: { ok: [0] }
+    cache: none
+
+  - id: git.notes.show
+    tool: git
+    argv: ["notes", "--ref=dsh/evidence", "show", "{commit}"]
+    mode: read
+    gates: [G5, G7]
+    timeoutMs: 10000
+    parser: text
+    exit: { ok: [0], expectedNonZero: { 1: "no-note" } }
+    cache: turn
+
+  - id: git.tag.create
+    tool: git
+    argv: ["tag", "-a", "{tag}", "-F", "{notesFile}", "{commit}"]
+    mode: write
+    gates: [G7]
+    timeoutMs: 30000
+    parser: exit-only
+    approval: a1
+    exit: { ok: [0] }
+    cache: none
+
+  - id: git.bundle.create
+    tool: git
+    argv: ["bundle", "create", "{file}", "{refspecs...}"]
+    mode: write
+    gates: [G7]
+    timeoutMs: 120000
+    parser: exit-only
+    approval: a1
+    exit: { ok: [0] }
+    cache: none
+
+  - id: git.bundle.verify
+    tool: git
+    argv: ["bundle", "verify", "{file}"]
+    mode: read
+    gates: [G7]
+    timeoutMs: 60000
+    parser: exit-only
+    exit: { ok: [0] }
+    cache: none
+
+  - id: git.push.atomic
+    tool: git
+    argv: ["push", "--atomic", "{remote}", "{refspecs...}"]
+    mode: write
+    gates: [G7]
+    timeoutMs: 120000
+    parser: exit-only
+    approval: a1
+    exit: { ok: [0] }
+    cache: none
+
+  # ---------- read helpers ----------
+  - id: git.status.v2
+    tool: git
+    argv: ["status", "--porcelain=v2", "-z", "--branch", "--untracked-files=all"]
+    mode: read
+    gates: [G1, G3, G5, G6]
+    timeoutMs: 15000
+    parser: status-v2
+    exit: { ok: [0] }
+    cache: turn
+
+  - id: git.diff.name.status
+    tool: git
+    argv: ["diff", "--name-status", "-z", "--no-renames", "--no-ext-diff", "--no-textconv", "{range}"]
+    mode: read
+    gates: [G4, G5, G6]
+    timeoutMs: 30000
+    parser: name-status
+    exit: { ok: [0] }
+    cache: none
+
+  - id: git.rev.parse
+    tool: git
+    argv: ["rev-parse", "--verify", "{commit}^{tree}"]
+    mode: read
+    gates: [G5, G6]
+    timeoutMs: 5000
+    parser: oid
+    exit: { ok: [0] }
+    cache: none
+
+  # ---------- GitHub (minimal remote) ----------
+  - id: gh.auth.status
+    tool: gh
+    argv: ["auth", "status", "--hostname", "{host}", "--json", "hosts"]
+    mode: read
+    gates: [G0, G7]
+    timeoutMs: 15000
+    parser: gh-auth
+    exit: { ok: [0] }
+    cache: command
+
+  - id: gh.pr.view
+    tool: gh
+    argv: ["pr", "view", "{pr}", "--repo", "{repo}", "--json", "number,state,headRefOid,baseRefName,mergeable,mergeStateStatus,reviewDecision,statusCheckRollup,url"]
+    mode: read
+    gates: [G6, G7]
+    timeoutMs: 20000
+    parser: gh-pr
+    exit: { ok: [0] }
+    cache: none
+
+  - id: gh.release.create
+    tool: gh
+    argv: ["release", "create", "{tag}", "--repo", "{repo}", "--verify-tag", "--notes-file", "{notesFile}"]
+    mode: write
+    gates: [G7]
+    timeoutMs: 60000
+    parser: text
+    approval: a1
+    exit: { ok: [0] }
+    cache: none

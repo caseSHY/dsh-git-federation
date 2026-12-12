@@ -1,0 +1,35 @@
+# 许愿式默认档：节点作用域
+schema: gaf.scope/0.1
+node: <node-id>
+generation: 1
+
+read:
+  - AGENTS.md
+  - WISH.md
+  - specs/nodes/<node-id>/spec.md
+  - specs/nodes/<node-id>/scope.yaml
+  - modules/<module>/src
+  - modules/<module>/tests
+  - commons/public
+
+write:
+  - modules/<module>/src
+  - modules/<module>/tests
+  - modules/<module>/changes
+
+readonly:
+  - WISH.md
+  - specs/nodes/<node-id>/spec.md
+  - specs/nodes/<parent-id>/spec.md
+  - refs/dsh/**
+
+deny:
+  - modules/<sibling>/**
+  - commons/src/**
+  - .git/**
+
+worktree: .dsh/worktrees/<node-id>/1
+
+sparse:
+  - modules/<module>
+  - commons/public

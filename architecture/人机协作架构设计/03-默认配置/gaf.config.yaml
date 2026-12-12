@@ -1,0 +1,40 @@
+# 许愿式默认档：项目运行配置
+schema: gaf.config/0.1
+configRevision: 1
+
+project:
+  name: wish-project
+  root: .
+  defaultBranch: main
+
+roles:
+  a1: A1-architect
+  m2: M2-wish
+  c2: C2-platform
+  v4: V4-verifier
+
+budgets:
+  maxDepth: 3
+  maxAgents: 4
+  maxTurns: 30
+  maxWallClockMinutes: 120
+  maxCost: 0
+
+cli:
+  # auto：ConfigService 解析绝对路径并校验版本；锁定前必须变成绝对路径
+  gitPath: auto
+  ghPath: auto
+  require:
+    git: ">=2.40.0"
+    # gh 可选：只有 hostAllowlist 非空/需要 GitHub 时才要求
+  hostAllowlist: []
+
+refs:
+  namespace: refs/dsh
+  worktreeRoot: .dsh/worktrees
+
+policies:
+  default: gaf.policy.yaml
+  commands: gaf.commands.yaml
+  ownership: gaf.ownership.yaml
+  release: gaf.release.yaml

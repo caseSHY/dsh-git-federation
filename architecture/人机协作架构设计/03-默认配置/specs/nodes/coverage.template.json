@@ -1,0 +1,12 @@
+{
+  "schema": "gaf.coverage/0.1",
+  "parent": "<parent-node-id>",
+  "children": ["<child-a>", "<child-b>"],
+  "inputs": [],
+  "outputs": [],
+  "errors": [],
+  "invariants": [],
+  "nonFunctional": [],
+  "orchestration": [],
+  "undeclaredState": []
+}

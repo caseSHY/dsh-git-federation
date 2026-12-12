@@ -1,0 +1,26 @@
+# 许愿式默认档：发布
+# 默认只生成本地 bundle/试用版；不创建 GitHub Release、不 push。
+# enabled:false 时不跑 G7；只有显式启用发布才要求 G7 证据。
+schema: gaf.release/0.1
+enabled: false
+stage: trial
+
+tagPattern: "dsh/releases/{version}"
+
+bundle:
+  enabled: true
+  includeNodes: true
+
+github:
+  release: false
+  verifyTag: true
+  draft: true
+
+require:
+  gates: [G6, G7]
+  verifier: V4
+  approver: A1
+
+rollback:
+  required: false
+  plan: docs/release/rollback.md

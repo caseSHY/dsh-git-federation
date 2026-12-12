@@ -14,6 +14,7 @@
 | 演示 | `npm run demo`（真实 Git 临时仓库，G4→G7） |
 | P0 报告 | [`docs/P0-ACCEPTANCE.md`](P0-ACCEPTANCE.md) |
 | 完成度审计 | [`docs/COMPLETION-AUDIT.md`](COMPLETION-AUDIT.md) |
+| 架构与方法论快照 | [`architecture/README.md`](../architecture/README.md) |
 
 ## 验证
 

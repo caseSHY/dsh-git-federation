@@ -1,0 +1,57 @@
+# GAF V0.1.0a 默认档（机器可读）
+schema: gaf.defaults/0.1
+profile: wish-default-v1
+appliesWhen: "user provides only WISH.md or verbal wish"
+assumptions:
+  users: single
+  auth: none
+  persistence: local
+  network: none
+  backend: none
+  platform: mobile-web
+  framework: vanilla-esm
+  release: local-bundle
+  compatibility: none
+  dataSensitivity: low
+budgets:
+  maxDepth: 3
+  maxAgents: 4
+  maxTurns: 30
+  maxWallClockMinutes: 120
+  maxCost: 0
+quality:
+  security: [no-secrets, dependency-audit, input-validation]
+  reliability: [unit-tests, contract-tests]
+  performance: { p99Ms: 300 }
+  accessibility: { standard: WCAG-AA, required: [keyboard, contrast, names] }
+moduleStrategy: one-module-per-must-have
+defaultNonGoals:
+  - login
+  - multi-user
+  - cloud-sync
+  - payment
+  - external-integration
+  - mobile-native
+  - analytics
+release:
+  enabled: false
+  github: false
+  bundle: true
+  tagPattern: "dsh/releases/{version}"
+maintainability:
+  requiredWhen: profile == 'long-lived-erp-v1'
+  systemInvariants: required
+  capabilityEvidence: required
+  moduleBudgets: {maxFileLines: 800, maxPublicExports: 25, maxModuleDependencies: 12}
+  deliveryManifest: required
+  secretScan: required
+  independentReview: secondSession
+overrideWhen:
+  multiUser: add-auth-users-permissions
+  cloud: add-backend-api-database
+  payment: add-payment-compliance
+  pii: add-privacy-retention
+  mobileApp: change-platform-profile
+  integration: add-contracts-retry-idempotency
+  compliance: add-audit-evidence
+  longLived: use-long-lived-erp-v1

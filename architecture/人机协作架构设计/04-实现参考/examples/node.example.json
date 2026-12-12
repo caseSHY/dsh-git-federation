@@ -1,0 +1,23 @@
+{
+  "$schema": "../schema/node.schema.json",
+  "schema": "dsh.node/0.1",
+  "id": "order.pricing.tax",
+  "parent": "order.pricing",
+  "children": [],
+  "generation": 3,
+  "phase": "working",
+  "status": "active",
+  "configRef": "refs/dsh/config/1",
+  "configHash": "sha256:abf6d73c3642f9cd3ec59ac9edc9911c16099b411396673e741079d6f4ae5640",
+  "specRef": "refs/dsh/specs/order.pricing.tax/3",
+  "specHash": "sha256:ac423c7a2a66c84806d108c6ed28a50b62578abcbcd02e6dfc8cfa2440351d18",
+  "workRef": "refs/dsh/work/order.pricing.tax/3",
+  "workTreeHash": "sha256:8ae3827bdc176bbebf837fa386a0120f71e2085dfc9549caa90b520ef2f70d23",
+  "gates": {
+    "G1": "refs/dsh/evidence/order.pricing.tax/3/G1",
+    "G5": "refs/dsh/evidence/order.pricing.tax/3/G5"
+  },
+  "ccr": null,
+  "supersedes": null,
+  "updatedAt": "2026-12-11T06:00:00Z"
+}

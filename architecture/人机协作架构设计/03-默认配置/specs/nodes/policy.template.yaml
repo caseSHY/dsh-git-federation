@@ -1,0 +1,24 @@
+# 许愿式默认档：节点质量
+schema: gaf.node-policy/0.1
+node: <node-id>
+
+qualityProfiles:
+  - security
+  - reliability
+  - performance
+  - accessibility
+
+gates:
+  G6:
+    required:
+      - unit-tests
+      - contract-tests
+      - tree-hash
+    commands:
+      unit: "node --test"
+      contract: "node --test"
+      quality: "node --test"
+  G7:
+    required:
+      - release-notes
+      - bundle

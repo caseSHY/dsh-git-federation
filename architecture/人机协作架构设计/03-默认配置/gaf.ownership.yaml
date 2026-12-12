@@ -1,0 +1,38 @@
+# 许愿式默认档：所有权与审批
+schema: gaf.ownership/0.1
+
+owners:
+  "WISH.md":
+    owner: P0-user
+    write: [P0]
+
+  "AGENTS.md":
+    owner: A1-architect
+    write: [A1]
+
+  "gaf.*.yaml":
+    owner: A1-architect
+    write: [A1]
+
+  "specs/**":
+    owner: A1-architect
+    write: [A1]
+    specOwner: A1
+
+  "modules/**":
+    owner: M2-wish
+    write: [M2, I3]
+    specOwner: A1
+
+  "commons/**":
+    owner: C2-platform
+    write: [C2]
+    approver: A1
+
+  "refs/dsh/**":
+    owner: GAF-Host
+    write: [GateService]
+
+  "changes/CCR-*.md":
+    owner: M2-wish
+    write: [M2, I3]

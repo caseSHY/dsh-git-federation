@@ -1,0 +1,51 @@
+# 许愿式默认档：质量 / 门禁 / 安全
+schema: gaf.policy/0.1
+
+gates:
+  G5:
+    required: [ref-cas, evidence-index]
+  G6:
+    required: [unit-tests, contract-tests, tree-hash, capability-record]
+    verifier: V4
+    skipPolicy: required-capability-missing-blocks
+  G7:
+    # 仅 gaf.release.enabled:true 时要求；默认试用构建不跑 G7
+    required: [release-notes, bundle, rollback-drill, delivery-manifest]
+    approver: A1
+    disallowPaperRollback: true
+
+quality:
+  security:
+    required: [no-secrets, dependency-audit, input-validation]
+  reliability:
+    required: [unit-tests, contract-tests]
+  performance:
+    p99Ms: 300
+  accessibility:
+    standard: WCAG-AA
+    required: [keyboard, contrast, names]
+  maintainability:
+    moduleBudgets: {maxFileLines: 800, maxPublicExports: 25, maxModuleDependencies: 12}
+    systemInvariants: required
+    capabilityEvidence: required
+
+paths:
+  allow: []
+  deny:
+    - "**/.env"
+    - "**/secrets/**"
+    - ".git/**"
+  deliveryExclude:
+    - ".agents/**"
+    - ".dsh/**"
+    - ".git/**"
+    - "data/*.db"
+    - "**/node_modules/**"
+
+commands:
+  deny:
+    - git.push.atomic
+    - gh.release.create
+
+network:
+  allow: []
