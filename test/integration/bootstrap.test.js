@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFile, writeFile } from 'node:fs/promises'
 import { after, before, test } from 'node:test'
-import { createGafBootstrapTool, extractMustHaves } from '../../src/tools/gaf-bootstrap.js'
+import { createGafBootstrapTool, extractMustHaves, normalizeModules } from '../../src/tools/gaf-bootstrap.js'
 import { configFor, execFor, makeRepo } from '../helpers/repo.js'
 
 const a1 = configFor('A1')
@@ -42,4 +42,40 @@ test('bootstrap keeps existing files and reuses the config snapshot', async () =
 
 test('must-have extraction ignores headings and deduplicates bullets', () => {
   assert.deepEqual(extractMustHaves('# WISH\n\n- a\n- b\n- a\nplain text\n'), ['a', 'b'])
+})
+
+test('bootstrap accepts an A1 module map and renders change protocol files', async () => {
+  const result = await createGafBootstrapTool(a1).execute({
+    overwrite: true,
+    modules: [
+      { id: 'ledger-core', responsibility: 'Orders, inventory and ledger invariants', public: 'createOrder(), settleOrder()', must_haves: ['记一笔收支'] },
+      { id: 'ledger-ui', responsibility: 'Operator UI', public: 'routes and screens', depends_on: ['ledger-core'], must_haves: ['查看月汇总'] },
+    ],
+  }, exec)
+  assert.equal(result.ok, true)
+  const map = await readFile(`${repo.root}/specs/MODULE-MAP.md`, 'utf8')
+  assert.match(map, /ledger-core/)
+  assert.match(map, /ledger-ui/)
+  assert.match(map, /ledger-core.*ledger-ui/s)
+  const restatement = await readFile(`${repo.root}/docs/WISH-RESTATEMENT.md`, 'utf8')
+  assert.match(restatement, /Assumptions to confirm/)
+  const change = await readFile(`${repo.root}/docs/CHANGE-PROTOCOL.md`, 'utf8')
+  assert.match(change, /generation, not a patch/)
+})
+
+test('bootstrap rejects malformed or duplicate module ids', async () => {
+  await assert.rejects(
+    () => createGafBootstrapTool(a1).execute({ modules: [{ id: 'Bad ID', responsibility: 'x' }] }, exec),
+    (error) => error.code === 'INVALID_ARGUMENT',
+  )
+  await assert.rejects(
+    () => createGafBootstrapTool(a1).execute({
+      modules: [
+        { id: 'same', responsibility: 'a' },
+        { id: 'same', responsibility: 'b' },
+      ],
+    }, exec),
+    (error) => error.code === 'INVALID_ARGUMENT',
+  )
+  assert.equal(normalizeModules([{ id: 'one', responsibility: 'r' }], []).length, 1)
 })

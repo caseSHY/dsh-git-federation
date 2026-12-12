@@ -202,9 +202,11 @@ spec/work/evidence/ccr/commons 计数。无 DOM/iframe 注入，不调用写接�
 ### `gaf_bootstrap`
 
 A1 只有 `WISH.md` 时生成可审阅的默认文件（`AGENTS.md`、`docs/REQ-001.md`、
-`docs/ARCH.md`、`specs/WISH-COVERAGE.md`、`gaf.config.yaml`、`gaf.release.yaml`）
-并写一个 `refs/dsh/config/<n>` 快照。不会替用户编造验收；Wish Coverage 留空待 A1
-用 `node_governance` 填 acceptance。
+`docs/ARCH.md`、`docs/WISH-RESTATEMENT.md`、`specs/WISH-COVERAGE.md`、
+`specs/MODULE-MAP.md`、`docs/CHANGE-PROTOCOL.md`、`gaf.config.yaml`、`gaf.release.yaml`）
+并写一个 `refs/dsh/config/<n>` 快照。可选 `modules` 参数由 A1 提供模块图；
+省略时从 must-have 生成候选模块（明确标记为候选）。不会替用户编造验收；
+Wish Coverage 留空待 A1 用 `node_governance` 填 acceptance。
 
 ### `facts_check`
 

@@ -15,7 +15,7 @@ Environment:
 node --test
 ```
 
-Result: **82 tests passed, 0 failed**. Coverage of the executable contract:
+Result: **84 tests passed, 0 failed**. Coverage of the executable contract:
 
 - config validation and role→preset mapping;
 - fake-factcli parsing, `--hook`, missing executable, slot cap;
