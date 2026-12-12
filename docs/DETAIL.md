@@ -38,7 +38,8 @@ This alpha currently registers:
   refs with non-self approval.
 
 `wish_confirm` records the confirmer/channel/hash; it is an audit artifact, not
-an identity service, and A1 cannot self-confirm. `node_change_plan` records a
+an identity service, and A1 cannot self-confirm. When `docs/WISH-RESTATEMENT.md`
+exists, `node_create`/`node_spec_freeze` require a matching confirmation record. `node_change_plan` records a
 refactor or public change as G4 `change-plan.json`; refactor requires
 `publicDelta=none`, public change requires `specDiff`/consumers/contract tests.
 

@@ -26,7 +26,7 @@ import { repoContext } from './gaf-common.js'
 const DESCRIPTION = [
   'Record human/P0 confirmation of the wish restatement before spec freeze (WCR).',
   'Hashes WISH.md and docs/WISH-RESTATEMENT.md, then writes docs/wish-confirmation.json with confirmer, channel, time, session and note.',
-  'This is an audit artifact, not an identity proof: A1 must not self-confirm. Missing restatement or empty confirmer is rejected.',
+  'This is an audit artifact, not an identity proof: A1 must not self-confirm. Missing restatement or empty confirmer is rejected; node_create/node_spec_freeze enforce the record when a restatement exists.',
 ].join(' ')
 
 const PARAMETERS = objectSchema({

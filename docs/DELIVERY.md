@@ -17,7 +17,7 @@
 
 ## 验证
 
-- `node --test`：**89 tests, 0 failed**；
+- `node --test`：**90 tests, 0 failed**；
 - DSH schema：39 个 role-scoped 注册（24 个唯一工具）通过
   `assertSupportedJsonSchema`；
 - 真实 DSH headless + mock Messages API：

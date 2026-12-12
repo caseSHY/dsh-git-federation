@@ -356,6 +356,7 @@ wish_confirm { confirmedBy: "店主", channel: "human-chat" }
 ```
 
 A1 不能自己确认。确认记录里会有 `WISH.md` 和《愿望复述》的 hash。
+有 `docs/WISH-RESTATEMENT.md` 时，`node_create` / `node_spec_freeze` 会拒绝未确认或 hash 已过期的节点。
 
 ### 4. 冻结契约
 
@@ -440,7 +441,7 @@ GAF 是 **契约与证据护栏**，不是安全沙箱：
 | Git | ≥2.40；本机实测 2.56.1 |
 | 预设 | 3 个：lead / node / verifier |
 | 工具 | 24 个定义 / 39 个角色挂载 |
-| 测试 | 89 tests, 0 failed |
+| 测试 | 90 tests, 0 failed |
 | DSH schema | 39 个角色注册 / 24 个唯一工具通过 |
 | 端到端 | headless mock 已验证 `node_dispatch` 冷启动/scope 注入；未用真实模型跑完整 M2 |
 | 发布 | 本地 tag/bundle/checksum；默认 `release.enabled:false`；不 push/GitHub Release |

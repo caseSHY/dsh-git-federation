@@ -28,6 +28,7 @@ import {
   textContent,
 } from './common.js'
 import { loadNode, repoContext } from './gaf-common.js'
+import { assertWishConfirmed } from '../wish-confirmation.js'
 
 const DESCRIPTION = [
   'Verify that a node contract is still exactly the frozen spec.',
@@ -74,7 +75,8 @@ export function createNodeSpecFreezeTool(config) {
         optional: ['generation', 'coverage'],
       })
       const id = assertNodeId(requireString(input, 'id', { max: 200 }))
-      const { git } = await repoContext(config, exec)
+      const { root, git } = await repoContext(config, exec)
+      await assertWishConfirmed(root)
       const state = await loadNode(git, id, config.refsNamespace)
       const generation = input.generation === undefined ? state.node.generation : assertGeneration(input.generation)
       if (generation !== state.node.generation) {

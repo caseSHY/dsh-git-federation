@@ -1,7 +1,7 @@
 # P0 验收记录
 
 对照：`人机架构设计-DSH预设模式插件开发计划/08-测试与验收.md`。
-执行：`node --test`（当前 **89 tests, 0 failed**）。
+执行：`node --test`（当前 **90 tests, 0 failed**）。
 
 | ID | 用例 | 结果 | 证据 |
 |---|---|---|---|
@@ -22,7 +22,7 @@
 
 ## 愿望/变更补充（W1/W3/W4）
 
-- `wish_confirm` 记录人类/P0 确认；A1 自签被拒。
+- `wish_confirm` 记录人类/P0 确认；A1 自签被拒；有 restatement 时 `node_create`/`node_spec_freeze` 强制校验。
 - `node_change_plan` 记录重构/公共变更计划；公共变更强制 specDiff/consumers/contractTests。
 - 对应测试 `test/integration/wish-confirm.test.js`、`test/integration/change-plan.test.js`。
 

@@ -15,7 +15,7 @@ Environment:
 node --test
 ```
 
-Result: **89 tests passed, 0 failed**. Coverage of the executable contract:
+Result: **90 tests passed, 0 failed**. Coverage of the executable contract:
 
 - config validation and role→preset mapping;
 - fake-factcli parsing, `--hook`, missing executable, slot cap;
@@ -23,7 +23,7 @@ Result: **89 tests passed, 0 failed**. Coverage of the executable contract:
   missing factcli degradation;
 - role-scoped tool registration (A1/M2/V4), guard denial;
 - host-mode route registration and `/gaf/status` read-only snapshot/rejection paths;
-- wish confirmation/change-plan G4 evidence;
+- wish confirmation/change-plan G4 evidence; WCR enforced on node_create/node_spec_freeze;
 - failed G6 checkout cleanup: keep → `node_verify_clean` → retry; force limited to verifier checkout;
 - internal preset scope: `node_scope` marker, `agent/created` rejection/injection,
   `node_dispatch` activation spec, marker exclusion from publish;

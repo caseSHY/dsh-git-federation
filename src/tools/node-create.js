@@ -6,6 +6,7 @@
  */
 
 import { ensureConfig } from '../config-store.js'
+import { assertWishConfirmed } from '../wish-confirmation.js'
 import { fail } from '../errors.js'
 import {
   assertGeneration,
@@ -112,6 +113,7 @@ export function createNodeCreateTool(config) {
       })
       const coverage = normalizeCoverage(input.coverage, { parent: parentId ?? null, children: [] })
       const { root, git } = await repoContext(config, exec)
+      await assertWishConfirmed(root)
       const refs = refsFor(id, generation, config.refsNamespace)
       if (await git.commitOid(refs.nodeRef) !== null) {
         fail('NODE_EXISTS', `node already exists: ${id}`, { ref: refs.nodeRef })
