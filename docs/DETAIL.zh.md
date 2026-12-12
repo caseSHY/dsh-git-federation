@@ -19,7 +19,7 @@
 - `facts_check` — 只读 factcli 一致性检查，作为事实证据输入；
 - `node_create / node_spec_freeze / node_decompose / node_governance /
   node_new_generation / node_status / node_work_start / node_work_commit /
-  node_verify / node_integrate / node_release / node_recover / node_scope /
+  node_verify / node_verify_clean / node_integrate / node_release / node_recover / node_scope /
   node_dispatch` — Git ref 节点状态机：
   spec 冻结、G4 覆盖缺口阻断、CIR/Wish Coverage、隔离 worktree、work ref CAS、
   带 factcli 的独立 G6、`merge-tree` 父组装、重启只读恢复、scope 冷启动、受发布开关约束的

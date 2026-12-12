@@ -94,7 +94,7 @@ test('M2 registers work tools but no verify tool', () => {
 
 test('V4 registers verify/read tools and no write tool', () => {
   const registered = namesFor('V4')
-  assert.deepEqual(registered.names, ['facts_check', 'gaf_status', 'node_recover', 'node_status', 'node_verify'])
+  assert.deepEqual(registered.names, ['facts_check', 'gaf_status', 'node_recover', 'node_status', 'node_verify', 'node_verify_clean'])
   assert.match(registered.sections[0].text, /V4 independent verifier/)
   registered.dispose()
 })

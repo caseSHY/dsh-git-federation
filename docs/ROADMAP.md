@@ -24,7 +24,7 @@
 | E14 | tools/hooks/guard/restrict | done (basic) | role-scoped tools; field-aware guard; turn/end/disposed; agent/created scope+inject; post-execute; dynamic restrict via registration boundary |
 | E15 | subagent cold start / commons | done (basic) | `commons_*` + `node_dispatch` local cold start + validated scope marker; no scheduler queue/cancel |
 | E16 | G6 independent verification + quality | done (basic) | `node_verify` replay/tree/dirty/facts + quality; CIR/WC via governance; commons consumers list |
-| E17 | CCR / recovery / UI | done (basic) | CCR/new-generation, `node_recover`, read-only panel + CCR inbox |
+| E17 | CCR / recovery / UI | done (basic) | CCR/new-generation, `node_recover`, read-only panel + CCR inbox; failed-G6 `node_verify_clean` retry |
 | E18 | UI gate/CCR panels | done (basic) | node/phase/gate-count + gate refs + CCR inbox in `settings.plugins.tab`; read-only |
 | E19 | release G7/tag/bundle | partial | local annotated tag + G7 gated by bound `gaf.release.yaml`; no bundle/push/rollback automation |
 | E20 | demo/delivery | done (basic) | demo + P0 + delivery/ADR/risk + CI matrix + uninstall regression; Windows CI first run pending |

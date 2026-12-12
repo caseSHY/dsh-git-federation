@@ -101,7 +101,8 @@ export function createNodeVerifyTool(config) {
       schema: OUTPUT_SCHEMA,
       render(_args, value) {
         const verdict = value.ok ? 'verified' : 'blocked'
-        return textContent(`G6 ${verdict}: ${value.id}@${value.generation} tree ${value.candidateTree.slice(0, 12)} · ${value.evidenceRef}`)
+        const cleanup = value.ok ? '' : '; verifier checkout kept — use node_verify_clean before retry'
+        return textContent(`G6 ${verdict}: ${value.id}@${value.generation} tree ${value.candidateTree.slice(0, 12)} · ${value.evidenceRef}${cleanup}`)
       },
     },
     timeoutMs: config.timeoutMs + 120_000,
@@ -211,6 +212,7 @@ export function createNodeVerifyTool(config) {
         `tree match: ${treeMatch}`,
         `tracked tree clean: ${!dirty}`,
         `facts: ${factsResult.state}`,
+        ...(accepted ? [] : [`verifier checkout kept: ${verifyPath}`, `cleanup: node_verify_clean id=${id}${dirty ? ' force=true' : ''}`]),
         ...(failedCode === undefined ? [] : [`failure: ${failedCode}`]),
       ].join('\n')
       const gate = await writeGateEvidence(git, {

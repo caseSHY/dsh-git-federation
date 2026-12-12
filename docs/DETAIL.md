@@ -24,7 +24,7 @@ This alpha currently registers:
   evidence input;
 - `node_create`, `node_spec_freeze`, `node_decompose`, `node_governance`,
   `node_new_generation`, `node_status`, `node_work_start`, `node_work_commit`,
-  `node_verify`, `node_integrate`, `node_release`, `node_recover`, `node_scope`,
+  `node_verify`, `node_verify_clean`, `node_integrate`, `node_release`, `node_recover`, `node_scope`,
   `node_dispatch` — the
   Git-ref node state machine: spec freeze, G4 coverage gap blocking, CIR/Wish
   Coverage records, isolated worktree, work ref CAS, independent G6

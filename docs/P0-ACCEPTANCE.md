@@ -1,7 +1,7 @@
 # P0 验收记录
 
 对照：`人机架构设计-DSH预设模式插件开发计划/08-测试与验收.md`。
-执行：`node --test`（当前 **80 tests, 0 failed**）。
+执行：`node --test`（当前 **82 tests, 0 failed**）。
 
 | ID | 用例 | 结果 | 证据 |
 |---|---|---|---|
@@ -19,6 +19,12 @@
 | P0-12 | Wish Coverage | PASS (tool) | `node_governance` wish-coverage G4；缺 acceptance 拒绝 |
 | P0-13 | Evidence Quality | PASS | `node_verify` quality + replay；node-flow |
 | P0-14 | Release Stage | PASS | release tests：trial/spike 不打 tag，beta 需 G7/rollback plan |
+
+## 维护性补充（M1）
+
+- `node_verify` 失败保留 checkout；`node_verify_clean`（V4）清理后重验；
+  测试 `test/integration/verify-clean.test.js` 覆盖失败→保留→清理→重验、脏 checkout force。
+- 该用例属于 WP16/M1，不混入 P0 14 条计数。
 
 ## 未覆盖/说明
 

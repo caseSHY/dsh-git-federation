@@ -6,7 +6,7 @@
 |---|---|
 | DSH bundle / preset | `package.json`、`cordis.patch.yml`、`index.js` |
 | 三个 preset | `git-federation-lead`（A1）、`-node`（M2）、`-verifier`（V4） |
-| 工具 | 21 个定义 / 35 个角色挂载（`README.md` 表格） |
+| 工具 | 22 个定义 / 36 个角色挂载（`README.md` 表格） |
 | 状态与证据 | `refs/dsh/**`；`src/model.js`、`state.js`、`git.js`、`hooks/` |
 | 治理 | coverage G4、CIR/Wish Coverage、CCR、Commons、release G7 |
 | 冷启动 | `node_scope` marker、`node_dispatch` + `agent/created` |
@@ -17,8 +17,8 @@
 
 ## 验证
 
-- `node --test`：**80 tests, 0 failed**；
-- DSH schema：35 个 role-scoped 注册（21 个唯一工具）通过
+- `node --test`：**82 tests, 0 failed**；
+- DSH schema：36 个 role-scoped 注册（22 个唯一工具）通过
   `assertSupportedJsonSchema`；
 - 真实 DSH headless + mock Messages API：
   - 父 A1 调 `node_dispatch`；
@@ -29,6 +29,8 @@
 
 ## 风险与已知限制
 
+> GameVault 案例新增：长期维护 WP16（M1–M6）尚未全部实现；当前只完成 G6 失败清理 `node_verify_clean`。
+
 | 风险 | 状态 | 处理 |
 |---|---|---|
 | Windows 路径/长路径/UNC | 未在本机执行 | `docs/ci.yml.example` 矩阵包含 Windows；需 CI 首跑 |
@@ -37,6 +39,7 @@
 | `node_dispatch` 队列/取消 | 基本 | 依赖 subagent service 的 activation 生命周期；无独立 Scheduler |
 | release push/GitHub Release | 明确不做 | 本地 tag/bundle/checksum/rollback plan；无远端写入 |
 | 静态 guard | 非沙箱 | 见 [`GUARD.md`](GUARD.md)；真正边界是 scope/worktree/Git 事务 |
+| G6 失败清理 | 已修 | `node_verify_clean`；失败保留仍为默认，重验前显式清理 |
 
 ## ADR 摘要
 

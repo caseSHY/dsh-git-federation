@@ -25,7 +25,7 @@
 | Git 最低版本 | `2.40`（本机实测 `2.56.1`） |
 | factcli | 可选，`0.0.11.a` 实测 |
 | 预设 | 3 个（lead / node / verifier） |
-| 工具 | 21 个工具定义（按角色注册，共 35 个挂载）：`gaf_bootstrap`、`gaf_status`、`facts_check`、`node.*`（create/spec.freeze/decompose/dispatch/governance/new-generation/status/work.start/work.commit/verify/integrate/release/recover/scope）、`ccr.*`、`commons.*` |
+| 工具 | 22 个工具定义（按角色注册，共 36 个挂载）：`gaf_bootstrap`、`gaf_status`、`facts_check`、`node.*`（create/spec.freeze/decompose/dispatch/governance/new-generation/status/work.start/work.commit/verify/verify.clean/integrate/release/recover/scope）、`ccr.*`、`commons.*` |
 | 端到端验证 | 无真实 LLM 推理测试；已用本地 mock Messages API 跑通真实 DSH agent loop 的 `gaf_status`/`node_create` |
 | 发布 | G7 本地 tag + 可选本地 Git bundle/checksum + rollback plan 校验；不 push、不建 GitHub Release |
 | Client 面板 | Settings → Plugins → **GAF** 只读节点面板 + CCR 收件箱；Host 路由 `GET /gaf/status?root=...` |
@@ -106,6 +106,7 @@ go install github.com/caseSHY/factcli/cmd/facts@latest
 | `node_work_start` | M2 | 建锁定 worktree、sparse scope、写 G3 证据 |
 | `node_work_commit` | M2 | 显式 checkpoint：提交 worktree 并 CAS 推进 work ref；正常收口由 `turn/end` 自动完成 |
 | `node_verify` | V4 | 独立 checkout、argv 重跑、tree/clean 校验、写 G6 |
+| `node_verify_clean` | V4 | 清理失败 G6 留下的 `.dsh/verify` checkout；force 仅限 verifier |
 | `node_integrate` | A1 / M2 | `merge-tree --write-tree` 父组装，冲突不写状态 |
 | `node_release` | A1 | 读绑定的 `gaf.release.yaml`；`enabled:true` + `beta/production` 才打本地 tag、可选本地 bundle/checksum、写 G7；不做 push/GitHub Release |
 
@@ -114,6 +115,8 @@ go install github.com/caseSHY/factcli/cmd/facts@latest
 `rollback.plan` 文件存在；`github.release: true` 被拒绝，因为这个路径只做本地发布。
 
 G4 在进入 working 前自动检查 coverage；缺口会阻断（不会创建 worktree）。
+G6 失败会保留 verifier checkout 供诊断；下一次重验前需用 `node_verify_clean` 清理，避免
+`.dsh/verify` 残留把节点永久卡死。失败 block evidence 保留，successor 记录 attempt。
 `node_governance` 把 CIR/Wish Coverage 写进同一 G4 evidence（`concept-review.json`、
 `wish-coverage.json`），G4 通过后才可开始工作。`node_recover` 在重启后验证 refs
 一致性与 gate 链，不写状态。
@@ -148,7 +151,7 @@ DeepSeek API 对模型侧工具名要求 `^[a-zA-Z0-9_-]+$`。架构文档里的
 ```text
 A1: node_create → node_spec_freeze
 M2: node_work_start → (实现) → node_work_commit
-V4: node_verify
+V4: node_verify → node_verify_clean（失败重验前）
 A1/M2: node_integrate
 ```
 
@@ -255,6 +258,7 @@ dsh-git-federation/
       node-work-start.js    node_work_start
       node-work-commit.js   node_work_commit
       node-verify.js        node_verify
+      node-verify-clean.js  node_verify_clean
       node-integrate.js     node_integrate
   skills/                   GAF 技能（node-spec / git-evidence / facts-gate）
   docs/                     DETAIL / API-VERIFICATION / ROADMAP

@@ -33,6 +33,7 @@ import { createNodeScopeTool } from './src/tools/node-scope.js'
 import { createNodeReleaseTool } from './src/tools/node-release.js'
 import { createNodeSpecFreezeTool } from './src/tools/node-spec-freeze.js'
 import { createNodeStatusTool } from './src/tools/node-status.js'
+import { createNodeVerifyCleanTool } from './src/tools/node-verify-clean.js'
 import { createNodeVerifyTool } from './src/tools/node-verify.js'
 import { createNodeWorkCommitTool } from './src/tools/node-work-commit.js'
 import { createNodeWorkStartTool } from './src/tools/node-work-start.js'
@@ -95,7 +96,7 @@ function roleTools(config, sessions, getSubagents) {
         createCommonsPublishTool(config),
       ]
     case 'V4':
-      return [createNodeVerifyTool(config)]
+      return [createNodeVerifyTool(config), createNodeVerifyCleanTool(config)]
     default:
       throw new Error(`unknown GAF role: ${config.role}`)
   }

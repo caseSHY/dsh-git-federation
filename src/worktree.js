@@ -85,12 +85,14 @@ export async function createVerifyWorktree(git, root, node, config, candidateOid
  * @param {import('./git.js').GitStore} git
  * @param {string} root
  * @param {string} verifyPath
+ * @param {{ force?: boolean }} [options]
  * @returns {Promise<{ removed: boolean; reason?: string }>}
  */
-export async function removeVerifyWorktree(git, root, verifyPath) {
+export async function removeVerifyWorktree(git, root, verifyPath, options = {}) {
   if (!(await exists(verifyPath))) return { removed: true }
   try {
-    await git.run(['worktree', 'remove', verifyPath], { timeoutMs: 30_000 })
+    const args = ['worktree', 'remove', ...(options.force === true ? ['--force'] : []), verifyPath]
+    await git.run(args, { timeoutMs: 30_000 })
     return { removed: true }
   } catch (error) {
     return { removed: false, reason: error instanceof Error ? error.message : String(error) }

@@ -22,7 +22,7 @@
 | E14 tools/hooks/guard/restrict | done (basic) | role tools、field guard、turn/end、disposed、agent/created scope+inject、post-execute；动态 restrict 由注册边界承担 |
 | E15 subagent/commons | done (basic) | commons 完成；`node_dispatch` 冷启动 + scope marker 已在真实 DSH headless mock 验证；无独立 Scheduler 队列/取消 |
 | E16 G6/EO/CG | done (basic) | G6/facts/quality + replay；commons `consumers` 清单 |
-| E17 CCR/recovery/UI | done (basic) | CCR/new-generation/`node_recover`/只读面板+CCR inbox；恢复为 refs 校验 |
+| E17 CCR/recovery/UI | done (basic) | CCR/new-generation/`node_recover`/只读面板+CCR inbox；恢复为 refs 校验；G6 失败清理已补 `node_verify_clean` |
 | E18 UI gate/CCR | done (basic) | 节点/gate 计数 + gate ref title + CCR 收件箱；只读 |
 | E19 G7/release/install | done (local) | tag/bundle/checksum/rollback plan + 卸载 refs 不变回归；不 push |
 | E20 demo/delivery | done (basic) | demo + P0 report + delivery/ADR/risk + CI matrix example + uninstall regression；Windows CI 首跑未执行 |
@@ -54,4 +54,4 @@
 4. E20 P0 报告、安装/卸载回归、Windows/CI 记录。
 5. 安装/卸载残留回归、Windows/CI 矩阵；可选真实模型端到端。
 
-> 结论：E1–E20 已达到 basic/本地完成；残余风险是 Windows/真实模型/CI 首跑和动态 restrict，已在 `DELIVERY.md` 记录，不是未实现的核心路径。
+> 结论：E1–E20 的**节点内闭环**已达到 basic/本地完成；GameVault 反馈暴露的**长期维护 WP16（M1–M6）**是新计划，当前只完成 M1 的 `node_verify_clean`，其余（能力证据/系统对账/模块边界/交付洁净/审批身份）仍在 `14-可维护性接管.md`。不要把节点内 basic 说成系统级可维护已完成。
