@@ -3,6 +3,8 @@
 > **Git-native Agent Federation** · DeepSeek Harness 预设模式插件
 > 版本 `0.1.1-alpha.0` · 实验性 · 无兼容承诺
 >
+> **状态：已停止维护（2026-12-13）** · 本仓库放弃继续更新，后续转向研究官方代码评审插件
+>
 > **Ref 即状态，Worktree 即边界，Generation 即契约，Evidence 即放行。**
 
 ---
